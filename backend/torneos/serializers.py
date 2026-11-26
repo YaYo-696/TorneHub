@@ -290,7 +290,8 @@ class TorneoSerializer(serializers.ModelSerializer):
                 if actual not in editables or attrs["estado"] not in editables:
                     errores["estado"] = (
                         "Por edición solo se cambia entre borrador e inscripciones_abiertas. "
-                        "Para iniciar o avanzar el torneo usa las acciones iniciar y siguiente_ronda."
+                        "Para iniciar, avanzar o cerrar el torneo usa las acciones iniciar, "
+                        "siguiente_ronda y finalizar."
                     )
 
             if actual in (Torneo.Estado.EN_CURSO, Torneo.Estado.FINALIZADO):

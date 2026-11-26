@@ -1,11 +1,12 @@
 """
 Rutas de la API (se montan bajo /api/ en config/urls.py).
 
-El DefaultRouter crea, para cada recurso, la lista (/eventos/) y el detalle
-(/eventos/<id>/), y además la raíz navegable /api/.
-En la fase 2 se agrega path("tablero/", ...) para mostrar que router y
-path() conviven.
+Aquí conviven dos formas de declarar rutas:
+- El DefaultRouter crea, para cada ViewSet, la lista (/eventos/), el detalle
+  (/eventos/<id>/), las @action (/torneos/<id>/iniciar/...) y la raíz /api/.
+- path() conecta a mano la APIView del tablero (/tablero/).
 """
+from django.urls import path
 from rest_framework.routers import DefaultRouter
 
 from . import views
@@ -21,4 +22,6 @@ router.register("partidas", views.PartidaViewSet)
 router.register("resultados", views.ResultadoPartidaViewSet)
 router.register("intentos", views.IntentoViewSet)
 
-urlpatterns = router.urls
+urlpatterns = [
+    path("tablero/", views.TableroView.as_view(), name="tablero"),
+] + router.urls
