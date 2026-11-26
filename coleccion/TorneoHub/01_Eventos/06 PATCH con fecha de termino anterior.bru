@@ -1,0 +1,28 @@
+meta {
+  name: PATCH con fecha de termino anterior
+  type: http
+  seq: 6
+}
+
+patch {
+  url: {{baseUrl}}/eventos/{{eventoId}}/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "fecha_fin": "2030-01-11T09:00:00"
+  }
+}
+
+tests {
+  test("un PATCH parcial también se valida contra lo guardado (400)", function () {
+    expect(res.getStatus()).to.equal(400);
+    expect(res.getBody()).to.have.property("fecha_fin");
+  });
+}
+
+docs {
+  Caso negativo: solo se envía fecha_fin; la API la compara con la fecha_inicio guardada.
+}

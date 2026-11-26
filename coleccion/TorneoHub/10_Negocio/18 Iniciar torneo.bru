@@ -1,0 +1,20 @@
+meta {
+  name: Iniciar torneo
+  type: http
+  seq: 18
+}
+
+post {
+  url: {{baseUrl}}/torneos/{{torneoPruebaId}}/iniciar/
+  body: none
+  auth: none
+}
+
+tests {
+  test("queda en curso, en la ronda 1 y sin campeón", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().estado).to.equal("en_curso");
+    expect(res.getBody().ronda_actual).to.equal(1);
+    expect(res.getBody().campeon).to.equal(null);
+  });
+}

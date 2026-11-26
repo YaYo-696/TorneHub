@@ -1,0 +1,18 @@
+meta {
+  name: Detalle disciplina
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/disciplinas/{{disciplinaId}}/
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 200 con la disciplina creada", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().tipo_competencia).to.equal("enfrentamiento");
+  });
+}

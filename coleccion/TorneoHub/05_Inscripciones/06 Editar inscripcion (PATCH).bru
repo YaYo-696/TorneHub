@@ -1,0 +1,24 @@
+meta {
+  name: Editar inscripcion (PATCH)
+  type: http
+  seq: 6
+}
+
+patch {
+  url: {{baseUrl}}/inscripciones/{{inscripcionCrudId}}/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "estado": "cancelada"
+  }
+}
+
+tests {
+  test("PATCH responde 200 y quedó cancelada", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().estado).to.equal("cancelada");
+  });
+}

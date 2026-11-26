@@ -1,0 +1,28 @@
+meta {
+  name: Ganador ajeno a la partida
+  type: http
+  seq: 16
+}
+
+patch {
+  url: {{baseUrl}}/resultados/{{resultadoId}}/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "ganador": 1
+  }
+}
+
+tests {
+  test("un ganador que no juega la partida responde 400", function () {
+    expect(res.getStatus()).to.equal(400);
+    expect(res.getBody()).to.have.property("ganador");
+  });
+}
+
+docs {
+  Caso negativo: la inscripción 1 es de otro torneo (Copa Magic de Septiembre).
+}

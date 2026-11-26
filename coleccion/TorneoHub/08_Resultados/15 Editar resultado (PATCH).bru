@@ -1,0 +1,23 @@
+meta {
+  name: Editar resultado (PATCH)
+  type: http
+  seq: 15
+}
+
+patch {
+  url: {{baseUrl}}/resultados/{{resultadoId}}/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "observaciones": "Revisado por el organizador."
+  }
+}
+
+tests {
+  test("PATCH responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

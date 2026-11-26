@@ -1,0 +1,35 @@
+meta {
+  name: Crear intento
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/intentos/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "inscripcion": {{inscAId}},
+    "numero": 1,
+    "tiempo_cs": 1234,
+    "registrado_por": "Juez Bruno"
+  }
+}
+
+script:post-response {
+  bru.setVar("intentoId", res.getBody().id);
+}
+
+tests {
+  test("crea el registro (201) y devuelve su id", function () {
+    expect(res.getStatus()).to.equal(201);
+    expect(res.getBody()).to.have.property("id");
+  });
+  test("muestra 12.34 y queda en la ronda actual (1)", function () {
+    expect(res.getBody().tiempo_texto).to.equal("12.34");
+    expect(res.getBody().ronda).to.equal(1);
+  });
+}

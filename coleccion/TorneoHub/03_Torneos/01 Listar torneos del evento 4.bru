@@ -1,0 +1,26 @@
+meta {
+  name: Listar torneos del evento 4
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/torneos/?evento=4
+  body: none
+  auth: none
+}
+
+params:query {
+  evento: 4
+}
+
+tests {
+  test("responde 200 y todos son del evento 4", function () {
+    expect(res.getStatus()).to.equal(200);
+    const torneos = res.getBody();
+    expect(torneos).to.be.an("array").that.is.not.empty;
+    torneos.forEach(function (torneo) {
+      expect(torneo.evento).to.equal(4);
+    });
+  });
+}

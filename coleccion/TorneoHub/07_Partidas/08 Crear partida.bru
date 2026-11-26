@@ -1,0 +1,34 @@
+meta {
+  name: Crear partida
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/partidas/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "torneo": {{torneoPruebaId}},
+    "jugador_a": {{inscAId}},
+    "jugador_b": {{inscBId}}
+  }
+}
+
+script:post-response {
+  bru.setVar("partidaId", res.getBody().id);
+}
+
+tests {
+  test("crea el registro (201) y devuelve su id", function () {
+    expect(res.getStatus()).to.equal(201);
+    expect(res.getBody()).to.have.property("id");
+  });
+  test("queda pendiente y en la ronda actual (1)", function () {
+    expect(res.getBody().estado).to.equal("pendiente");
+    expect(res.getBody().ronda).to.equal(1);
+  });
+}

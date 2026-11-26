@@ -1,0 +1,22 @@
+meta {
+  name: Finalizar un torneo de eliminacion
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{baseUrl}}/torneos/3/finalizar/
+  body: none
+  auth: none
+}
+
+tests {
+  test("finalizar solo vale para torneos por puntos (400)", function () {
+    expect(res.getStatus()).to.equal(400);
+    expect(res.getBody()).to.have.property("detail");
+  });
+}
+
+docs {
+  Caso negativo: no cambia nada en el torneo 3 del fixture.
+}

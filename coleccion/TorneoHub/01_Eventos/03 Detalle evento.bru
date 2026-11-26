@@ -1,0 +1,18 @@
+meta {
+  name: Detalle evento
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/eventos/{{eventoId}}/
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 200 con el evento creado", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().nombre).to.equal("Evento de prueba Bruno");
+  });
+}

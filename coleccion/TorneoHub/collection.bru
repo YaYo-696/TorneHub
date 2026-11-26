@@ -1,0 +1,11 @@
+docs {
+  # TorneoHub Campus — colección de la API
+
+  - Entornos: **Local** (127.0.0.1) y **Red** (IP del PC en la Wi-Fi). El `/api` va dentro de `baseUrl`.
+  - Antes de correrla: `python manage.py cargar_demo` (o `loaddata fixtures/datos.json`) y `runserver`.
+  - Es repetible: cada carpeta crea sus propios datos, los encadena con `bru.setVar` y los borra al final.
+    Nunca borra registros del fixture.
+  - `00_Casos_Clave`: los 11 casos con aserciones de la rúbrica, en orden.
+  - `01` a `09`: CRUD completo de cada recurso (listar, detalle, crear, PUT, PATCH, eliminar).
+  - `10_Negocio`: acciones (iniciar, check_in, siguiente_ronda, finalizar, tabla, por_rut, agenda) y tablero.
+}

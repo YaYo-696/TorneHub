@@ -1,0 +1,17 @@
+meta {
+  name: Partida inexistente
+  type: http
+  seq: 13
+}
+
+get {
+  url: {{baseUrl}}/partidas/999999/
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 404", function () {
+    expect(res.getStatus()).to.equal(404);
+  });
+}

@@ -1,0 +1,36 @@
+meta {
+  name: Crear espacio
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/espacios/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "nombre": "Mesa Bruno {{sufijo}}",
+    "ubicacion": "Sala de pruebas",
+    "tipo": "mesa",
+    "disciplinas": [1, 2]
+  }
+}
+
+script:pre-request {
+  // Sufijo único: así un nombre "unique" no choca si una corrida anterior quedó a medias
+  bru.setVar("sufijo", String(Date.now()));
+}
+
+script:post-response {
+  bru.setVar("espacioId", res.getBody().id);
+}
+
+tests {
+  test("crea el registro (201) y devuelve su id", function () {
+    expect(res.getStatus()).to.equal(201);
+    expect(res.getBody()).to.have.property("id");
+  });
+}

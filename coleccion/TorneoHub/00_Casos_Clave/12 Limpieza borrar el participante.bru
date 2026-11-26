@@ -1,0 +1,17 @@
+meta {
+  name: 12 Limpieza borrar el participante
+  type: http
+  seq: 12
+}
+
+delete {
+  url: {{baseUrl}}/participantes/{{participanteId}}/
+  body: none
+  auth: none
+}
+
+tests {
+  test("borra el dato de prueba (204)", function () {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

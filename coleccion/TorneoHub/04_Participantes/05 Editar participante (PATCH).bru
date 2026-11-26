@@ -1,0 +1,24 @@
+meta {
+  name: Editar participante (PATCH)
+  type: http
+  seq: 5
+}
+
+patch {
+  url: {{baseUrl}}/participantes/{{participanteCrudId}}/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "activo": false
+  }
+}
+
+tests {
+  test("PATCH responde 200 y quedó inactivo", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().activo).to.equal(false);
+  });
+}

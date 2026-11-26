@@ -1,0 +1,25 @@
+meta {
+  name: Buscar RUT que no existe
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/participantes/por_rut/?rut=12.345.678-5
+  body: none
+  auth: none
+}
+
+params:query {
+  rut: 12.345.678-5
+}
+
+tests {
+  test("un RUT válido que no está inscrito responde 404", function () {
+    expect(res.getStatus()).to.equal(404);
+  });
+}
+
+docs {
+  Caso negativo.
+}

@@ -1,0 +1,28 @@
+meta {
+  name: Editar intento (PUT)
+  type: http
+  seq: 10
+}
+
+put {
+  url: {{baseUrl}}/intentos/{{intentoId}}/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "inscripcion": {{inscAId}},
+    "numero": 1,
+    "tiempo_cs": 1150,
+    "penalizacion": "mas_dos",
+    "registrado_por": "Juez Bruno"
+  }
+}
+
+tests {
+  test("PUT con +2 responde 200 y muestra 13.50+", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().tiempo_texto).to.equal("13.50+");
+  });
+}

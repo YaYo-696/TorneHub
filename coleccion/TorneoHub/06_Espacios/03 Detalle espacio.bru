@@ -1,0 +1,18 @@
+meta {
+  name: Detalle espacio
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/espacios/{{espacioId}}/
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 200 con los nombres de sus disciplinas", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().disciplinas_nombres).to.include("Ajedrez");
+  });
+}

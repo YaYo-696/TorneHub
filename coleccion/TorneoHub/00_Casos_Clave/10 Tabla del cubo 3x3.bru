@@ -1,0 +1,22 @@
+meta {
+  name: 10 Tabla del cubo 3x3
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{baseUrl}}/torneos/4/tabla/
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 200 y cada fila trae promedio", function () {
+    expect(res.getStatus()).to.equal(200);
+    const filas = res.getBody().filas;
+    expect(filas).to.be.an("array").that.is.not.empty;
+    filas.forEach(function (fila) {
+      expect(fila).to.have.property("promedio");
+    });
+  });
+}

@@ -1,0 +1,46 @@
+meta {
+  name: 02 Crear participante valido
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/participantes/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "nombre_completo": "Participante de Prueba Bruno",
+    "rut": "{{casoRut}}",
+    "correo": "{{casoCorreo}}",
+    "carrera": "Ingeniería en Informática"
+  }
+}
+
+script:pre-request {
+  // RUT de prueba con dígito verificador válido (módulo 11) y correo único
+  const cuerpo = String(Math.floor(10000000 + Math.random() * 80000000));
+  let suma = 0;
+  let factor = 2;
+  for (let i = cuerpo.length - 1; i >= 0; i--) {
+    suma += Number(cuerpo[i]) * factor;
+    factor = factor === 7 ? 2 : factor + 1;
+  }
+  const resto = 11 - (suma % 11);
+  const dv = resto === 11 ? "0" : resto === 10 ? "K" : String(resto);
+  bru.setVar("casoRut", cuerpo + "-" + dv);
+  bru.setVar("casoCorreo", "bruno." + Date.now() + "." + Math.floor(Math.random() * 1000) + "@test.cl");
+}
+
+script:post-response {
+  bru.setVar("participanteId", res.getBody().id);
+}
+
+tests {
+  test("POST válido responde 201 y trae id", function () {
+    expect(res.getStatus()).to.equal(201);
+    expect(res.getBody()).to.have.property("id");
+  });
+}

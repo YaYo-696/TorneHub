@@ -1,0 +1,22 @@
+meta {
+  name: Listar partidas del torneo
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/partidas/?torneo={{torneoPruebaId}}
+  body: none
+  auth: none
+}
+
+params:query {
+  torneo: {{torneoPruebaId}}
+}
+
+tests {
+  test("responde 200 con un arreglo", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody()).to.be.an("array");
+  });
+}

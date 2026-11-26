@@ -1,0 +1,31 @@
+meta {
+  name: Intento repetido
+  type: http
+  seq: 13
+}
+
+post {
+  url: {{baseUrl}}/intentos/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "inscripcion": {{inscAId}},
+    "numero": 1,
+    "tiempo_cs": 1000,
+    "registrado_por": "Juez Bruno"
+  }
+}
+
+tests {
+  test("el mismo número de intento repetido responde 400", function () {
+    expect(res.getStatus()).to.equal(400);
+    expect(res.getBody()).to.have.property("non_field_errors");
+  });
+}
+
+docs {
+  Caso negativo.
+}

@@ -1,0 +1,17 @@
+meta {
+  name: Eliminar espacio
+  type: http
+  seq: 7
+}
+
+delete {
+  url: {{baseUrl}}/espacios/{{espacioId}}/
+  body: none
+  auth: none
+}
+
+tests {
+  test("borra el dato de prueba (204)", function () {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

@@ -1,0 +1,25 @@
+meta {
+  name: Editar intento (PATCH)
+  type: http
+  seq: 11
+}
+
+patch {
+  url: {{baseUrl}}/intentos/{{intentoId}}/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "penalizacion": "dnf"
+  }
+}
+
+tests {
+  test("PATCH a DNF responde 200 y deja el tiempo en null", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().tiempo_cs).to.equal(null);
+    expect(res.getBody().tiempo_texto).to.equal("DNF");
+  });
+}

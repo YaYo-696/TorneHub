@@ -1,0 +1,36 @@
+meta {
+  name: Crear torneo
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/torneos/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "evento": 4,
+    "disciplina": 1,
+    "nombre": "Torneo de prueba Bruno",
+    "formato": "por_puntos",
+    "cupo_maximo": 8
+  }
+}
+
+script:post-response {
+  bru.setVar("torneoId", res.getBody().id);
+}
+
+tests {
+  test("crea el registro (201) y devuelve su id", function () {
+    expect(res.getStatus()).to.equal(201);
+    expect(res.getBody()).to.have.property("id");
+  });
+  test("parte en borrador y en la ronda 0", function () {
+    expect(res.getBody().estado).to.equal("borrador");
+    expect(res.getBody().ronda_actual).to.equal(0);
+  });
+}

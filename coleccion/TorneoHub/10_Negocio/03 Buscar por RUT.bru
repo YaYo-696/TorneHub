@@ -1,0 +1,22 @@
+meta {
+  name: Buscar por RUT
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/participantes/por_rut/?rut=15.104.729-7
+  body: none
+  auth: none
+}
+
+params:query {
+  rut: 15.104.729-7
+}
+
+tests {
+  test("encuentra a Camila Rojas (RUT con puntos)", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().id).to.equal(1);
+  });
+}

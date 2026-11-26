@@ -1,0 +1,22 @@
+meta {
+  name: Iniciar un torneo ya en curso
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/torneos/2/iniciar/
+  body: none
+  auth: none
+}
+
+tests {
+  test("iniciar dos veces responde 400", function () {
+    expect(res.getStatus()).to.equal(400);
+    expect(res.getBody()).to.have.property("detail");
+  });
+}
+
+docs {
+  Caso negativo: no cambia nada en el torneo 2 del fixture.
+}

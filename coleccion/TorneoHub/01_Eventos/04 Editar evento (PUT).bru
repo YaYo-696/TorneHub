@@ -1,0 +1,29 @@
+meta {
+  name: Editar evento (PUT)
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{baseUrl}}/eventos/{{eventoId}}/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "nombre": "Evento Bruno (editado)",
+    "sede": "INACAP Puerto Montt",
+    "fecha_inicio": "2030-01-11T10:00:00",
+    "fecha_fin": "2030-01-11T18:00:00",
+    "descripcion": "Editado con PUT (todos los campos).",
+    "estado": "planificado"
+  }
+}
+
+tests {
+  test("PUT responde 200 y cambió el nombre", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().nombre).to.equal("Evento Bruno (editado)");
+  });
+}

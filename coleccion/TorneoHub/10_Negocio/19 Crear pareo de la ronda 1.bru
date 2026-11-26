@@ -1,0 +1,30 @@
+meta {
+  name: Crear pareo de la ronda 1
+  type: http
+  seq: 19
+}
+
+post {
+  url: {{baseUrl}}/partidas/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "torneo": {{torneoPruebaId}},
+    "jugador_a": {{inscAId}},
+    "jugador_b": {{inscBId}}
+  }
+}
+
+script:post-response {
+  bru.setVar("partidaPruebaId", res.getBody().id);
+}
+
+tests {
+  test("el organizador crea el pareo a mano (201)", function () {
+    expect(res.getStatus()).to.equal(201);
+    expect(res.getBody()).to.have.property("id");
+  });
+}

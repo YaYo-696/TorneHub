@@ -1,0 +1,21 @@
+meta {
+  name: Agenda multi-torneo
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/participantes/3/agenda/
+  body: none
+  auth: none
+}
+
+tests {
+  test("Valentina tiene inscripciones en dos torneos", function () {
+    expect(res.getStatus()).to.equal(200);
+    const agenda = res.getBody();
+    expect(agenda.inscripciones.length).to.be.at.least(2);
+    expect(agenda.partidas).to.be.an("array");
+    expect(agenda).to.have.property("llamado");
+  });
+}

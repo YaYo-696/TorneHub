@@ -1,0 +1,29 @@
+meta {
+  name: Editar disciplina (PUT)
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{baseUrl}}/disciplinas/{{disciplinaId}}/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "nombre": "Dominó por parejas {{sufijo}}",
+    "tipo_competencia": "enfrentamiento",
+    "permite_empate": true,
+    "formato_marca": null,
+    "reglas": "Partida a 150 puntos.",
+    "activa": true
+  }
+}
+
+tests {
+  test("PUT responde 200 y cambió las reglas", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().reglas).to.equal("Partida a 150 puntos.");
+  });
+}

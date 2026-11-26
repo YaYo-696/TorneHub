@@ -1,0 +1,17 @@
+meta {
+  name: Eliminar disciplina
+  type: http
+  seq: 7
+}
+
+delete {
+  url: {{baseUrl}}/disciplinas/{{disciplinaId}}/
+  body: none
+  auth: none
+}
+
+tests {
+  test("borra el dato de prueba (204)", function () {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

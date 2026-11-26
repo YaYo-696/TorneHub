@@ -1,0 +1,24 @@
+meta {
+  name: Editar disciplina (PATCH)
+  type: http
+  seq: 5
+}
+
+patch {
+  url: {{baseUrl}}/disciplinas/{{disciplinaId}}/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "activa": false
+  }
+}
+
+tests {
+  test("PATCH responde 200 y quedó inactiva", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().activa).to.equal(false);
+  });
+}

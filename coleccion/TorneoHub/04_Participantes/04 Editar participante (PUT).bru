@@ -1,0 +1,30 @@
+meta {
+  name: Editar participante (PUT)
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{baseUrl}}/participantes/{{participanteCrudId}}/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "nombre_completo": "Participante CRUD Bruno (editado)",
+    "rut": "{{crudRut}}",
+    "correo": "{{crudCorreo}}",
+    "carrera": "Ingeniería en Electricidad",
+    "alias": "CRUD",
+    "telefono": "+56 9 0000 0000",
+    "activo": true
+  }
+}
+
+tests {
+  test("PUT responde 200 y cambió el alias", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().alias).to.equal("CRUD");
+  });
+}

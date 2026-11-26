@@ -1,0 +1,31 @@
+meta {
+  name: Espacio sin disciplinas
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/espacios/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "nombre": "Mesa vacía {{sufijo}}",
+    "ubicacion": "Sala de pruebas",
+    "tipo": "mesa",
+    "disciplinas": []
+  }
+}
+
+tests {
+  test("un espacio sin disciplinas responde 400", function () {
+    expect(res.getStatus()).to.equal(400);
+    expect(res.getBody()).to.have.property("disciplinas");
+  });
+}
+
+docs {
+  Caso negativo.
+}

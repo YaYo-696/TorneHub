@@ -1,0 +1,22 @@
+meta {
+  name: 09 Borrar disciplina con torneos
+  type: http
+  seq: 9
+}
+
+delete {
+  url: {{baseUrl}}/disciplinas/1/
+  body: none
+  auth: none
+}
+
+tests {
+  test("borrar Ajedrez (tiene torneos) responde 409", function () {
+    expect(res.getStatus()).to.equal(409);
+    expect(res.getBody()).to.have.property("detail");
+  });
+}
+
+docs {
+  Caso negativo: Torneo -> Disciplina es PROTECT. La disciplina 1 del fixture NO se borra.
+}

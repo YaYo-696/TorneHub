@@ -1,0 +1,36 @@
+meta {
+  name: Crear disciplina
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/disciplinas/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "nombre": "Dominó {{sufijo}}",
+    "tipo_competencia": "enfrentamiento",
+    "permite_empate": true,
+    "reglas": "Partida a 100 puntos."
+  }
+}
+
+script:pre-request {
+  // Sufijo único: así un nombre "unique" no choca si una corrida anterior quedó a medias
+  bru.setVar("sufijo", String(Date.now()));
+}
+
+script:post-response {
+  bru.setVar("disciplinaId", res.getBody().id);
+}
+
+tests {
+  test("crea el registro (201) y devuelve su id", function () {
+    expect(res.getStatus()).to.equal(201);
+    expect(res.getBody()).to.have.property("id");
+  });
+}

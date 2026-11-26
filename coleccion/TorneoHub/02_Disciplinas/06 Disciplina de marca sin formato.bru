@@ -1,0 +1,29 @@
+meta {
+  name: Disciplina de marca sin formato
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/disciplinas/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "nombre": "Cubo sin formato {{sufijo}}",
+    "tipo_competencia": "marca"
+  }
+}
+
+tests {
+  test("una disciplina de marca sin formato responde 400", function () {
+    expect(res.getStatus()).to.equal(400);
+    expect(res.getBody()).to.have.property("formato_marca");
+  });
+}
+
+docs {
+  Caso negativo.
+}
