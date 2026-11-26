@@ -1,0 +1,26 @@
+# --- Python / Django ---
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.sqlite3
+.env
+backend/staticfiles/
+backend/media/
+
+# --- Node (frontend y movil) ---
+node_modules/
+dist/
+.vite/
+
+# --- Expo ---
+.expo/
+.expo-shared/
+web-build/
+
+# --- Editores y sistema ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log

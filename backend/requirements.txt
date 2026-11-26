@@ -1,0 +1,8 @@
+# Backend TorneoHub Campus — dependencias mínimas (sección 3 del prompt)
+# Django 5.2 LTS: >=5.2.8 para que funcione también con Python 3.14
+Django>=5.2.8,<5.3
+djangorestframework>=3.16,<4
+django-cors-headers>=4.7,<5
+python-dotenv>=1.1,<2
+# Driver oficial de Django para MySQL/MariaDB (NO usar PyMySQL)
+mysqlclient>=2.2.7,<3
