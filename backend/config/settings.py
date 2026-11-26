@@ -162,6 +162,6 @@ REST_FRAMEWORK = {
         "rest_framework.renderers.JSONRenderer",
         "rest_framework.renderers.BrowsableAPIRenderer",
     ],
-    # En la fase 1 se agrega aquí:
-    # "EXCEPTION_HANDLER": "torneos.excepciones.manejar_excepcion",
+    # Borrados bloqueados -> 409; choques con la BD -> 400 (nunca 500)
+    "EXCEPTION_HANDLER": "torneos.excepciones.manejar_excepcion",
 }
