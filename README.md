@@ -73,6 +73,35 @@ Sin dependencias "mágicas": ni django-filter, ni axios, ni Redux, ni librerías
 
 ---
 
+## Levantar todo con un comando
+
+Con el proyecto ya instalado (pasos 0 a 3 de la instalación), todo se levanta desde la raíz del repo:
+
+| PowerShell | bash |
+|---|---|
+| `python iniciar.py` | `python3 iniciar.py` |
+
+El script `iniciar.py` hace esto:
+1. Detecta la **IP del PC** y la escribe en `backend/.env` (`ALLOWED_HOSTS`), en `movil/src/config.js` y en el entorno `Red` de Bruno.
+2. Revisa la conexión a MySQL y aplica las migraciones pendientes.
+3. Instala las dependencias del front y de la app si faltan.
+4. Levanta **Django** (`0.0.0.0:8000`) y el **front** (`localhost:5173`) en segundo plano, con sus registros en `logs/`.
+5. Abre en el navegador el panel y el tablero del evento en curso.
+6. Levanta **Expo** en la misma terminal, para escanear el QR con Expo Go.
+
+**Ctrl+C detiene todo.**
+
+| Opción | Para qué |
+|---|---|
+| `--demo` | Recarga antes los datos de demostración (`cargar_demo`). Úsalo el día de la presentación. |
+| `--sin-app` | No levanta Expo: solo la API y el front. |
+| `--sin-navegador` | No abre pestañas. |
+| `--sin-ip` | No toca la IP en los archivos de configuración. |
+
+> El script reemplaza en `ALLOWED_HOSTS` la IP de red anterior por la actual. Si `git status` muestra cambios en `movil/src/config.js` o en `Red.bru`, es la IP: no hace falta subirlos.
+
+---
+
 ## Instalación paso a paso
 
 El orden es BD → backend → `migrate` → `loaddata` → front → app → colección. Cuando un comando cambia según el sistema, se da en **PowerShell** (Windows) y en **bash** (Linux).
