@@ -139,9 +139,10 @@ Usa `select_related` / `prefetch_related` donde haya FK.
 **Acciones (`@action`):**
 | Método y ruta | Qué hace |
 |---|---|
-| `POST torneos/{id}/iniciar/` | Pide estado `inscripciones_abiertas` y al menos 2 inscritos confirmados. Pasa a `en_curso` con `ronda_actual=1`. En eliminación directa genera la ronda 1 (orden por semilla y, sin semilla, por id) y le da *bye* al que sobra cuando el número es impar. |
-| `POST torneos/{id}/siguiente_ronda/` | **Eliminación:** exige que todas las partidas de la ronda estén finalizadas y empareja a los ganadores en orden (con *bye* si son impares); si queda uno solo, el torneo pasa a `finalizado`. **Por marca:** exige que todos los que siguen en carrera tengan los N intentos; los mejores `clasifican_por_ronda` suben su `ronda_alcanzada`. **Por puntos:** solo avanza la ronda; los pareos los crea el organizador a mano con POST `partidas/`. |
-| `GET torneos/{id}/tabla/` | **Por puntos:** tabla con PJ, G, E, P y Pts (victoria 1, empate 0,5, *bye* 1). **Eliminación:** partidas agrupadas por ronda para dibujar el cuadro. **Por marca:** ranking de la ronda (`?ronda=`, por defecto la actual) con los intentos, el mejor single y el promedio. |
+| `POST torneos/{id}/iniciar/` | Pide estado `inscripciones_abiertas` y al menos 2 inscritos confirmados. Pasa a `en_curso` con `ronda_actual=1`. En eliminación directa genera la ronda 1 (orden por semilla y, sin semilla, por id): **la semilla 1 contra la última, la 2 contra la penúltima…** Si el número es impar, el *bye* es para **la mejor semilla (la 1)**, no para el último. |
+| `POST torneos/{id}/siguiente_ronda/` | **Eliminación:** exige que todas las partidas de la ronda estén finalizadas y vuelve a cruzar a los ganadores, en el orden del cuadro, mejor contra peor (con *bye* para el mejor si son impares); si queda uno solo, el torneo pasa a `finalizado` y ese es el campeón. **Por marca:** primero exige que todos los que siguen en carrera tengan los N intentos; los mejores `clasifican_por_ronda` suben su `ronda_alcanzada`. Si los que corrieron la ronda eran `clasifican_por_ronda` o menos (también desde la ronda 1), esa era la final: el torneo pasa a `finalizado` y el campeón es el primero del ranking de esa ronda. **Por puntos:** solo avanza la ronda; los pareos los crea el organizador a mano con POST `partidas/`. |
+| `POST torneos/{id}/finalizar/` | Cierra un torneo **por puntos** (acción aparte para no mezclarla con `siguiente_ronda`). Con otro formato responde 400. Exige que no quede ninguna partida de la ronda actual sin finalizar (si queda alguna, 400). El campeón es el primero de la tabla. |
+| `GET torneos/{id}/tabla/` | **Por puntos:** tabla con PJ, G, E, P y Pts (victoria 1, empate 0,5, *bye* 1). **Eliminación:** partidas agrupadas por ronda para dibujar el cuadro. **Por marca:** ranking de la ronda (`?ronda=`, por defecto la actual) con los intentos, el mejor single y el promedio. En todos los formatos trae `campeon` (null mientras el torneo no termina). |
 | `POST inscripciones/{id}/check_in/` | Marca `check_in=True` y pasa la inscripción a `confirmada`, respetando el cupo. |
 | `GET participantes/por_rut/?rut=` | Devuelve un participante por RUT, o 404. Es la entrada de la app. |
 | `GET participantes/{id}/agenda/` | Sus inscripciones y sus partidas `pendiente`, `llamada` o `en_juego` **de todos los torneos**, con mesa y hora. Es el valor "multi-torneo" del sistema. |
@@ -198,7 +199,7 @@ Usa `select_related` / `prefetch_related` donde haya FK.
 ## 7. Colección de Bruno (`coleccion/TorneoHub/`)
 
 - Entornos **`Local`** (`baseUrl = http://127.0.0.1:8000/api`) y **`Red`** (`baseUrl = http://<IP-del-PC>:8000/api`). **El `/api` va dentro de `baseUrl`**: las peticiones usan `{{baseUrl}}/torneos/`, no `{{baseUrl}}/api/...`.
-- Carpetas `01_Eventos` … `09_Intentos`, cada una con listar, detalle, crear, PUT, PATCH y eliminar, más `10_Negocio` con las acciones y el tablero.
+- Carpetas `01_Eventos` … `09_Intentos`, cada una con listar, detalle, crear, PUT, PATCH y eliminar, más `10_Negocio` con las acciones (incluida `finalizar`) y el tablero.
 - Aserciones dentro de `test("...", function () { ... })` con `res.getStatus()` y `res.getBody()`, igual que el ejemplo de la rúbrica.
 - **La colección tiene que ser repetible**: crea sus propios datos, los encadena con `bru.setVar(...)` y los borra al final. Nunca borra registros del fixture. El RUT del participante de prueba se genera en un script *pre-request* con su dígito verificador válido.
 - Casos mínimos en orden de `seq`:
@@ -284,7 +285,7 @@ proyecto-grupo-N/
 |---|---|---|
 | **F0** | Estructura del repo, `.gitignore`, `.gitattributes`, venv, `requirements.txt`, `.env.example`, `settings.py` leyendo el `.env`, conexión a MySQL/MariaDB | `python manage.py check` y `migrate` sin errores en Windows y en Arch |
 | **F1** | 9 modelos, migraciones, admin, serializers con todas sus validaciones, ViewSets con filtros, router, exception handler | Admin + API navegable; probar a mano un 400, un 404 y un 409 |
-| **F2** | `marcas.py`, las acciones (`iniciar`, `siguiente_ronda`, `tabla`, `check_in`, `por_rut`, `agenda`) y `TableroView` + tests | `python manage.py test` en verde; simular un torneo completo de eliminación y una ronda de Ao5 |
+| **F2** | `marcas.py`, las acciones (`iniciar`, `siguiente_ronda`, `finalizar`, `tabla`, `check_in`, `por_rut`, `agenda`) y `TableroView` + tests | `python manage.py test` en verde; simular un torneo completo de eliminación y una ronda de Ao5 |
 | **F3** | `cargar_demo` + `fixtures/datos.json` | `flush` → `loaddata` en el otro equipo sin errores de codificación |
 | **F4** | Colección de Bruno | Correr el Runner **dos veces seguidas** y que todo pase |
 | **F5** | Front web | Flujo completo del organizador; **apagar Django → banner de error y sin datos** |
