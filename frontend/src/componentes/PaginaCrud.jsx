@@ -26,6 +26,7 @@ export default function PaginaCrud({
   describir = (fila) => `el registro ${fila.id}`,
   accionesExtra,
   encabezadoExtra,
+  version = 0, // cambiarlo obliga a recargar la lista (por ejemplo, después de importar)
 }) {
   const [textoBuscador, setTextoBuscador] = useState("");
   const [busqueda, setBusqueda] = useState("");
@@ -35,7 +36,7 @@ export default function PaginaCrud({
   const claveFiltros = JSON.stringify(filtros);
   const { datos, error, cargando, recargar } = useDatos(
     () => api.listar(recurso, { ...filtros, search: busqueda }),
-    [recurso, busqueda, claveFiltros],
+    [recurso, busqueda, claveFiltros, version],
   );
 
   async function borrar(fila) {

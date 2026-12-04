@@ -1,0 +1,45 @@
+meta {
+  name: Preparar participante
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/participantes/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "nombre_completo": "Jugador Jornada Bruno",
+    "rut": "{{jornadaRut}}",
+    "correo": "{{jornadaCorreo}}",
+    "rol": "jugador"
+  }
+}
+
+script:pre-request {
+  // RUT de prueba con dígito verificador válido (módulo 11) y correo único
+  const cuerpo = String(Math.floor(10000000 + Math.random() * 80000000));
+  let suma = 0;
+  let factor = 2;
+  for (let i = cuerpo.length - 1; i >= 0; i--) {
+    suma += Number(cuerpo[i]) * factor;
+    factor = factor === 7 ? 2 : factor + 1;
+  }
+  const resto = 11 - (suma % 11);
+  const dv = resto === 11 ? "0" : resto === 10 ? "K" : String(resto);
+  bru.setVar("jornadaRut", cuerpo + "-" + dv);
+  bru.setVar("jornadaCorreo", "jornada." + Date.now() + "@test.cl");
+}
+
+script:post-response {
+  bru.setVar("jornadaId", res.getBody().id);
+}
+
+tests {
+  test("crea el jugador de prueba (201)", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+}

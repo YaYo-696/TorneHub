@@ -73,7 +73,7 @@ export function SinConexion() {
   return (
     <View style={estilos.sinConexion} accessibilityRole="alert">
       <Text style={estilos.sinConexionTexto}>Sin conexión con el sistema</Text>
-      <Text style={estilos.sinConexionAyuda}>Revisa el Wi-Fi y la IP en src/config.js. Se reintenta solo.</Text>
+      <Text style={estilos.sinConexionAyuda}>Revisa el Wi-Fi y el servidor (en la entrada). Se reintenta solo.</Text>
     </View>
   );
 }

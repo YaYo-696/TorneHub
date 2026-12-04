@@ -8,14 +8,18 @@ Reglas generales:
 - Las reglas de negocio van en validate_<campo> y validate().
 - En validate() se combina "attrs" con self.instance (función valor_actual),
   así un PATCH parcial se valida igual que un POST.
+- Lo que pasa DESPUÉS de guardar (cerrar la partida, llamar a la siguiente,
+  decidir un duelo por marcas) está en logica.py.
 """
 from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
 from rest_framework import serializers
 
+from . import logica
+from .acceso import guardar_pin, persona_de
 from .excepciones import ErrorNegocio
-from .marcas import texto_intento
+from .marcas import formatear, texto_intento
 from .models import (
     Disciplina,
     Espacio,
@@ -65,7 +69,7 @@ def normalizar_rut(texto):
     Acepta '12.345.678-5', '12345678-5' o '123456785' y devuelve '12345678-5'.
     Lanza ValueError con el motivo si el RUT no es válido.
     """
-    limpio = texto.replace(".", "").replace("-", "").replace(" ", "").upper()
+    limpio = str(texto).replace(".", "").replace("-", "").replace(" ", "").upper()
     if len(limpio) < 2:
         raise ValueError("El RUT está incompleto.")
 
@@ -83,12 +87,19 @@ def normalizar_rut(texto):
     return f"{cuerpo}-{dv}"
 
 
-def confirmados_en(torneo, excluir_id=None):
-    """Cantidad de inscripciones confirmadas de un torneo (opcionalmente sin una)."""
-    consulta = torneo.inscripciones.filter(estado=Inscripcion.Estado.CONFIRMADA)
-    if excluir_id is not None:
-        consulta = consulta.exclude(pk=excluir_id)
-    return consulta.count()
+def completar_registrado_por(serializer, attrs):
+    """
+    Si la petición viene de la app con sesión de juez, registrado_por es SU
+    nombre (no se puede escribir otro). Sin sesión (front web, Bruno) hay que
+    enviarlo.
+    """
+    persona = persona_de(serializer.context.get("request"))
+    if persona is not None:
+        attrs["registrado_por"] = persona.nombre_completo
+    elif not valor_actual(serializer, attrs, "registrado_por"):
+        raise serializers.ValidationError(
+            {"registrado_por": "Indica quién registra (o entra a la app como juez)."}
+        )
 
 
 def verificar_resultado_editable(resultado):
@@ -129,6 +140,7 @@ class EventoSerializer(serializers.ModelSerializer):
             "fecha_fin",
             "descripcion",
             "estado",
+            "despacho_automatico",
         ]
 
     def validate(self, attrs):
@@ -153,39 +165,41 @@ class DisciplinaSerializer(serializers.ModelSerializer):
             "nombre",
             "tipo_competencia",
             "permite_empate",
-            "formato_marca",
+            "gana_menor",
+            "unidad",
+            "decimales",
+            "penalizacion",
             "reglas",
             "activa",
         ]
 
-    def validate(self, attrs):
-        # "" en formato_marca se trata como "sin formato"
-        if attrs.get("formato_marca") == "":
-            attrs["formato_marca"] = None
+    def validate_decimales(self, value):
+        if value > 3:
+            raise serializers.ValidationError("Las marcas pueden tener de 0 a 3 decimales.")
+        return value
 
+    def validate(self, attrs):
         tipo = valor_actual(self, attrs, "tipo_competencia")
-        formato = valor_actual(self, attrs, "formato_marca")
-        permite_empate = valor_actual(self, attrs, "permite_empate", False)
         errores = {}
 
-        if tipo == Disciplina.TipoCompetencia.MARCA and not formato:
-            errores["formato_marca"] = "Es obligatorio en las disciplinas de marca (ao5 o mo3)."
-        if tipo == Disciplina.TipoCompetencia.ENFRENTAMIENTO and formato:
-            errores["formato_marca"] = (
-                "Solo las disciplinas de marca llevan formato; envíalo como null."
-            )
-        if tipo == Disciplina.TipoCompetencia.MARCA and permite_empate:
-            errores["permite_empate"] = "Una disciplina de marca no admite empates."
+        # Lo que describe una marca solo tiene sentido en las disciplinas por marcas
+        if tipo == Disciplina.TipoCompetencia.ENFRENTAMIENTO:
+            sin_marcas = "Solo se usa en las disciplinas por marcas; déjalo vacío."
+            if valor_actual(self, attrs, "unidad", ""):
+                errores["unidad"] = sin_marcas
+            if valor_actual(self, attrs, "decimales", 0):
+                errores["decimales"] = sin_marcas
+            if valor_actual(self, attrs, "penalizacion", 0):
+                errores["penalizacion"] = sin_marcas
 
-        cambia_tipo = (
-            self.instance is not None
-            and "tipo_competencia" in attrs
-            and attrs["tipo_competencia"] != self.instance.tipo_competencia
-        )
-        if cambia_tipo and self.instance.torneos.exists():
-            errores["tipo_competencia"] = (
-                "No se puede cambiar el tipo de competencia: la disciplina ya tiene torneos."
-            )
+        if self.instance is not None and self.instance.torneos.exists():
+            # Cambiarlos reinterpretaría marcas que ya están registradas
+            for campo in ("tipo_competencia", "gana_menor", "decimales", "penalizacion"):
+                if campo in attrs and attrs[campo] != getattr(self.instance, campo):
+                    errores[campo] = (
+                        "No se puede cambiar: la disciplina ya tiene torneos "
+                        "y cambiaría cómo se leen sus resultados."
+                    )
 
         if errores:
             raise serializers.ValidationError(errores)
@@ -202,10 +216,8 @@ class TorneoSerializer(serializers.ModelSerializer):
     tipo_competencia = serializers.CharField(
         source="disciplina.tipo_competencia", read_only=True
     )
-    formato_marca = serializers.CharField(
-        source="disciplina.formato_marca", read_only=True, allow_null=True
-    )
     inscritos_confirmados = serializers.SerializerMethodField()
+    marca = serializers.SerializerMethodField()
 
     class Meta:
         model = Torneo
@@ -216,13 +228,17 @@ class TorneoSerializer(serializers.ModelSerializer):
             "disciplina",
             "disciplina_nombre",
             "tipo_competencia",
-            "formato_marca",
             "nombre",
             "formato",
             "cupo_maximo",
             "estado",
             "ronda_actual",
             "clasifican_por_ronda",
+            "rondas_totales",
+            "intentos",
+            "descartar_mejores",
+            "descartar_peores",
+            "marca",
             "inscritos_confirmados",
         ]
         read_only_fields = ["ronda_actual"]
@@ -232,11 +248,19 @@ class TorneoSerializer(serializers.ModelSerializer):
         anotado = getattr(obj, "total_confirmados", None)
         if anotado is not None:
             return anotado
-        return confirmados_en(obj)
+        return logica.confirmados_en(obj)
+
+    def get_marca(self, obj):
+        return logica.datos_marca(obj)
 
     def validate_cupo_maximo(self, value):
         if value < 2:
             raise serializers.ValidationError("El cupo mínimo es de 2 participantes.")
+        return value
+
+    def validate_rondas_totales(self, value):
+        if value is not None and value < 1:
+            raise serializers.ValidationError("Tiene que jugarse al menos 1 ronda.")
         return value
 
     def validate_clasifican_por_ronda(self, value):
@@ -248,22 +272,19 @@ class TorneoSerializer(serializers.ModelSerializer):
         disciplina = valor_actual(self, attrs, "disciplina")
         formato = valor_actual(self, attrs, "formato")
         clasifican = valor_actual(self, attrs, "clasifican_por_ronda")
+        intentos = valor_actual(self, attrs, "intentos")
+        mejores = valor_actual(self, attrs, "descartar_mejores", 0)
+        peores = valor_actual(self, attrs, "descartar_peores", 0)
         estado_nuevo = valor_actual(self, attrs, "estado", Torneo.Estado.BORRADOR)
         errores = {}
 
-        # El formato tiene que calzar con el tipo de disciplina
-        if disciplina is not None and formato:
-            es_por_marca = formato == Torneo.Formato.POR_MARCA
-            if es_por_marca != disciplina.es_marca:
-                if disciplina.es_marca:
-                    errores["formato"] = (
-                        f'"{disciplina.nombre}" es de marca: el formato tiene que ser por_marca.'
-                    )
-                else:
-                    errores["formato"] = (
-                        f'"{disciplina.nombre}" es de enfrentamiento: el formato tiene que '
-                        f"ser eliminacion_directa o por_puntos."
-                    )
+        # Eliminación y por puntos sirven para cualquier disciplina (en una por
+        # marcas, cada partida la decide la marca). El ranking, solo por marcas.
+        if disciplina is not None and formato == Torneo.Formato.POR_MARCA and not disciplina.es_marca:
+            errores["formato"] = (
+                f'"{disciplina.nombre}" se decide por resultado: el formato por_marca '
+                f"es solo para disciplinas por marcas."
+            )
 
         if formato == Torneo.Formato.POR_MARCA and not clasifican:
             errores["clasifican_por_ronda"] = (
@@ -271,6 +292,40 @@ class TorneoSerializer(serializers.ModelSerializer):
             )
         if formato and formato != Torneo.Formato.POR_MARCA and clasifican:
             errores["clasifican_por_ronda"] = "Solo se usa en torneos por marca; déjalo vacío."
+
+        rondas_totales = valor_actual(self, attrs, "rondas_totales")
+        if rondas_totales and formato != Torneo.Formato.POR_PUNTOS:
+            errores["rondas_totales"] = (
+                "Solo se usa en torneos por puntos (los demás terminan solos); déjalo vacío."
+            )
+        elif (
+            rondas_totales
+            and self.instance is not None
+            and rondas_totales < self.instance.ronda_actual
+        ):
+            errores["rondas_totales"] = (
+                f"El torneo ya va en la ronda {self.instance.ronda_actual}: no puede tener menos."
+            )
+
+        # Cómo se calcula la marca: lo define cada torneo
+        if disciplina is not None and disciplina.es_marca:
+            if not intentos:
+                errores["intentos"] = (
+                    f'"{disciplina.nombre}" es por marcas: indica cuántos intentos hace cada uno.'
+                )
+            elif mejores + peores >= intentos:
+                errores["descartar_peores"] = (
+                    f"Con {intentos} intento(s) no se pueden descartar {mejores + peores}: "
+                    f"tiene que contar al menos uno."
+                )
+        elif disciplina is not None:
+            sin_marcas = f'"{disciplina.nombre}" se decide por resultado; déjalo vacío.'
+            if intentos:
+                errores["intentos"] = sin_marcas
+            if mejores:
+                errores["descartar_mejores"] = sin_marcas
+            if peores:
+                errores["descartar_peores"] = sin_marcas
 
         cambia_disciplina = "disciplina" in attrs and (
             self.instance is None or attrs["disciplina"].pk != self.instance.disciplina_id
@@ -297,11 +352,12 @@ class TorneoSerializer(serializers.ModelSerializer):
             if actual in (Torneo.Estado.EN_CURSO, Torneo.Estado.FINALIZADO):
                 if cambia_disciplina:
                     errores["disciplina"] = "No se puede cambiar con el torneo en curso o finalizado."
-                if "formato" in attrs and attrs["formato"] != self.instance.formato:
-                    errores["formato"] = "No se puede cambiar con el torneo en curso o finalizado."
+                for campo in ("formato", "intentos", "descartar_mejores", "descartar_peores"):
+                    if campo in attrs and attrs[campo] != getattr(self.instance, campo):
+                        errores[campo] = "No se puede cambiar con el torneo en curso o finalizado."
 
             if "cupo_maximo" in attrs:
-                confirmados = confirmados_en(self.instance)
+                confirmados = logica.confirmados_en(self.instance)
                 if attrs["cupo_maximo"] < confirmados:
                     errores["cupo_maximo"] = (
                         f"Ya hay {confirmados} inscritos confirmados; el cupo no puede ser menor."
@@ -321,6 +377,13 @@ class ParticipanteSerializer(serializers.ModelSerializer):
     rut = serializers.CharField(
         max_length=20, help_text="Con o sin puntos; se guarda como 12345678-K."
     )
+    rol_nombre = serializers.CharField(source="get_rol_display", read_only=True)
+    # El PIN solo se escribe (nunca se devuelve). Se guarda con hash.
+    pin = serializers.CharField(
+        write_only=True, required=False, allow_blank=True,
+        help_text="Solo jueces y porteros: 4 a 6 dígitos para entrar a la app.",
+    )
+    tiene_pin = serializers.SerializerMethodField()
 
     class Meta:
         model = Participante
@@ -329,11 +392,55 @@ class ParticipanteSerializer(serializers.ModelSerializer):
             "nombre_completo",
             "rut",
             "correo",
+            "rol",
+            "rol_nombre",
             "carrera",
             "alias",
             "telefono",
             "activo",
+            "pin",
+            "tiene_pin",
         ]
+
+    def get_tiene_pin(self, obj):
+        return bool(obj.pin)
+
+    def validate_pin(self, value):
+        if value and not (value.isdigit() and 4 <= len(value) <= 6):
+            raise serializers.ValidationError("El PIN tiene que ser de 4 a 6 dígitos.")
+        return value
+
+    def validate(self, attrs):
+        """Jueces y porteros necesitan PIN; a los jugadores no se les guarda."""
+        rol = valor_actual(self, attrs, "rol", Participante.Rol.JUGADOR)
+        pin_nuevo = attrs.get("pin", "")
+        tenia_pin = self.instance is not None and bool(self.instance.pin)
+
+        if rol == Participante.Rol.JUGADOR:
+            attrs["pin"] = ""  # un jugador entra solo con el RUT
+        elif pin_nuevo:
+            attrs["pin"] = guardar_pin(pin_nuevo)
+        elif tenia_pin:
+            attrs.pop("pin", None)  # se mantiene el que tenía
+        else:
+            raise serializers.ValidationError(
+                {"pin": "Los jueces y porteros necesitan un PIN de 4 a 6 dígitos para entrar a la app."}
+            )
+        return attrs
+
+    def validate_rol(self, value):
+        """Un jugador con inscripciones vigentes no puede pasar a juez o portero."""
+        cambia = self.instance is not None and self.instance.rol != value
+        if cambia and self.instance.rol == Participante.Rol.JUGADOR:
+            vigentes = self.instance.inscripciones.exclude(
+                estado=Inscripcion.Estado.CANCELADA
+            ).count()
+            if vigentes:
+                raise serializers.ValidationError(
+                    f"{self.instance.nombre_completo} tiene {vigentes} inscripción(es) vigente(s): "
+                    "cancélalas antes de cambiarle el rol."
+                )
+        return value
 
     def validate_rut(self, value):
         try:
@@ -401,6 +508,12 @@ class InscripcionSerializer(serializers.ModelSerializer):
                     {"torneo": f'"{torneo.nombre}" no tiene las inscripciones abiertas '
                                f"(estado: {torneo.get_estado_display().lower()})."}
                 )
+            if participante.rol != Participante.Rol.JUGADOR:
+                raise serializers.ValidationError(
+                    {"participante": f"{participante.nombre_completo} es "
+                                     f"{participante.get_rol_display().lower()}: solo los jugadores "
+                                     "se inscriben en torneos."}
+                )
             if not participante.activo:
                 raise serializers.ValidationError(
                     {"participante": f"{participante.nombre_completo} está inactivo."}
@@ -409,6 +522,24 @@ class InscripcionSerializer(serializers.ModelSerializer):
                 # Sin campo: DRF lo responde en non_field_errors
                 raise serializers.ValidationError(
                     f'{participante.nombre_completo} ya está inscrito en "{torneo.nombre}".'
+                )
+
+        # Al volver a activar una inscripción (cancelada -> pendiente o confirmada)
+        # se revisa de nuevo a la persona: pudo cambiar de rol o quedar inactiva.
+        reactiva = (
+            self.instance is not None
+            and self.instance.estado == Inscripcion.Estado.CANCELADA
+            and estado != Inscripcion.Estado.CANCELADA
+        )
+        if reactiva:
+            if participante.rol != Participante.Rol.JUGADOR:
+                raise serializers.ValidationError(
+                    {"participante": f"{participante.nombre_completo} ahora es "
+                                     f"{participante.get_rol_display().lower()}: solo juegan los jugadores."}
+                )
+            if not participante.activo:
+                raise serializers.ValidationError(
+                    {"participante": f"{participante.nombre_completo} está inactivo."}
                 )
 
         pasa_a_confirmada = estado == Inscripcion.Estado.CONFIRMADA and (
@@ -420,7 +551,7 @@ class InscripcionSerializer(serializers.ModelSerializer):
                     {"estado": "Solo se confirman inscripciones mientras el torneo tiene las inscripciones abiertas."}
                 )
             excluir = self.instance.pk if self.instance is not None else None
-            if confirmados_en(torneo, excluir) >= torneo.cupo_maximo:
+            if logica.confirmados_en(torneo, excluir) >= torneo.cupo_maximo:
                 raise serializers.ValidationError(
                     {"estado": f"El torneo ya completó su cupo de {torneo.cupo_maximo} inscritos confirmados."}
                 )
@@ -463,7 +594,7 @@ class EspacioSerializer(serializers.ModelSerializer):
 # Partida
 # ---------------------------------------------------------------------------
 
-ESTADOS_ACTIVOS = [Partida.Estado.LLAMADA, Partida.Estado.EN_JUEGO]
+ESTADOS_ACTIVOS = logica.ESTADOS_ACTIVOS
 ORDEN_ESTADOS = [Partida.Estado.PENDIENTE, Partida.Estado.LLAMADA, Partida.Estado.EN_JUEGO]
 
 
@@ -478,8 +609,13 @@ class PartidaSerializer(serializers.ModelSerializer):
     jugador_b_nombre = serializers.CharField(
         source="jugador_b.participante.nombre_completo", read_only=True, allow_null=True
     )
+    tipo_competencia = serializers.CharField(
+        source="torneo.disciplina.tipo_competencia", read_only=True
+    )
     es_bye = serializers.SerializerMethodField()
+    admite_empate = serializers.SerializerMethodField()
     ganador_nombre = serializers.SerializerMethodField()
+    marcas = serializers.SerializerMethodField()
 
     class Meta:
         model = Partida
@@ -487,6 +623,7 @@ class PartidaSerializer(serializers.ModelSerializer):
             "id",
             "torneo",
             "torneo_nombre",
+            "tipo_competencia",
             "ronda",
             "espacio",
             "espacio_nombre",
@@ -495,11 +632,13 @@ class PartidaSerializer(serializers.ModelSerializer):
             "jugador_b",
             "jugador_b_nombre",
             "es_bye",
+            "admite_empate",
             "hora_programada",
             "estado",
             "hora_inicio",
             "hora_fin",
             "ganador_nombre",
+            "marcas",
         ]
         read_only_fields = ["hora_inicio", "hora_fin"]
         # Si no se envía la ronda, se usa la ronda actual del torneo
@@ -507,6 +646,9 @@ class PartidaSerializer(serializers.ModelSerializer):
 
     def get_es_bye(self, obj):
         return obj.jugador_b_id is None
+
+    def get_admite_empate(self, obj):
+        return logica.admite_empate(obj.torneo)
 
     def get_ganador_nombre(self, obj):
         # Si la partida no tiene resultado, Django lanza un error que getattr atrapa
@@ -516,6 +658,19 @@ class PartidaSerializer(serializers.ModelSerializer):
         if resultado.ganador_id is None:
             return "Empate"
         return resultado.ganador.participante.nombre_completo
+
+    def get_marcas(self, obj):
+        """
+        Solo en disciplinas por marcas: los intentos de cada jugador y su marca.
+        {"a": {...}, "b": {...}} con el mismo formato del ranking.
+        """
+        regla = obj.torneo.regla
+        if regla is None or obj.jugador_b_id is None:
+            return None
+        return {
+            "a": logica.resumen_en_partida(obj, obj.jugador_a_id, regla),
+            "b": logica.resumen_en_partida(obj, obj.jugador_b_id, regla),
+        }
 
     def validate(self, attrs):
         partida = self.instance
@@ -552,6 +707,10 @@ class PartidaSerializer(serializers.ModelSerializer):
                     {"jugador_b": "Indica al rival. Los pases libres (bye) los crean las acciones del torneo."}
                 )
         else:
+            if "jugador_b" in attrs and attrs["jugador_b"] is None and partida.jugador_b_id is not None:
+                raise serializers.ValidationError(
+                    {"jugador_b": "Indica al rival: una partida no se convierte en pase libre (bye) a mano."}
+                )
             cambian_jugadores = (
                 ("jugador_a" in attrs and attrs["jugador_a"].pk != partida.jugador_a_id)
                 or ("jugador_b" in attrs and getattr(attrs["jugador_b"], "pk", None) != partida.jugador_b_id)
@@ -562,9 +721,9 @@ class PartidaSerializer(serializers.ModelSerializer):
                 )
 
         # 3) El torneo
-        if torneo.disciplina.es_marca:
+        if torneo.formato == Torneo.Formato.POR_MARCA:
             raise serializers.ValidationError(
-                {"torneo": "Los torneos por marca no tienen partidas: se registran intentos."}
+                {"torneo": "Los torneos por marca no tienen partidas: es un ranking de intentos."}
             )
         if partida is None:
             if torneo.estado != Torneo.Estado.EN_CURSO:
@@ -601,16 +760,30 @@ class PartidaSerializer(serializers.ModelSerializer):
                     f"En {espacio.nombre} no se juega {torneo.disciplina.nombre}."
                 )
 
+        # 6) Cada jugador juega una sola partida por ronda
+        ronda = attrs.get("ronda", partida.ronda if partida is not None else None)
+        mismas = Partida.objects.filter(torneo=torneo, ronda=ronda)
+        if partida is not None:
+            mismas = mismas.exclude(pk=partida.pk)
+        for campo, inscripcion in (("jugador_a", jugador_a), ("jugador_b", jugador_b)):
+            if inscripcion is None or campo in errores:
+                continue
+            if mismas.filter(Q(jugador_a=inscripcion) | Q(jugador_b=inscripcion)).exists():
+                errores[campo] = (
+                    f"{inscripcion.participante.nombre_completo} ya tiene una partida en la ronda {ronda}."
+                )
+
         if errores:
             raise serializers.ValidationError(errores)
 
-        # 6) Estados: solo avanzan; "finalizada" la pone el resultado
+        # 7) Estados: solo avanzan; "finalizada" la pone el resultado
         estado_actual = partida.estado if partida is not None else Partida.Estado.PENDIENTE
         estado_nuevo = attrs.get("estado", estado_actual)
 
         if estado_nuevo == Partida.Estado.FINALIZADA:
             raise serializers.ValidationError(
-                {"estado": "La partida se finaliza sola al registrar su resultado (POST /resultados/)."}
+                {"estado": "La partida se finaliza sola al registrar su resultado (POST /resultados/) "
+                           "o, en las disciplinas por marcas, al completar los intentos."}
             )
         if ORDEN_ESTADOS.index(estado_nuevo) < ORDEN_ESTADOS.index(estado_actual):
             raise serializers.ValidationError(
@@ -626,17 +799,14 @@ class PartidaSerializer(serializers.ModelSerializer):
         return attrs
 
     def _validar_ocupacion(self, espacio, jugador_a, jugador_b):
-        """Mesa libre y jugadores libres, mirando TODOS los torneos."""
+        """Mesa libre y jugadores libres, mirando TODOS los torneos (ver logica.py)."""
         if espacio is None:
             raise serializers.ValidationError(
                 {"espacio": "Para llamar o jugar la partida hay que asignarle un espacio."}
             )
+        excluir = self.instance.pk if self.instance is not None else None
 
-        otras = Partida.objects.filter(estado__in=ESTADOS_ACTIVOS)
-        if self.instance is not None:
-            otras = otras.exclude(pk=self.instance.pk)
-
-        ocupada = otras.filter(espacio=espacio).select_related("torneo").first()
+        ocupada = logica.mesa_ocupada_por(espacio, excluir)
         if ocupada is not None:
             raise serializers.ValidationError(
                 {"espacio": f"{espacio.nombre} está ocupado por otra partida "
@@ -646,20 +816,11 @@ class PartidaSerializer(serializers.ModelSerializer):
         for inscripcion in (jugador_a, jugador_b):
             if inscripcion is None:
                 continue
-            persona_id = inscripcion.participante_id
-            choque = (
-                otras.filter(
-                    Q(jugador_a__participante_id=persona_id)
-                    | Q(jugador_b__participante_id=persona_id)
-                )
-                .select_related("torneo", "espacio")
-                .first()
-            )
+            choque = logica.partida_activa_de(inscripcion.participante_id, excluir)
             if choque is not None:
-                mesa = choque.espacio.nombre if choque.espacio else "sin espacio"
                 raise serializers.ValidationError(
                     f"{inscripcion.participante.nombre_completo} ya está llamado o jugando en "
-                    f"otra partida: {choque.torneo.nombre}, ronda {choque.ronda} ({mesa})."
+                    f"otra partida: {logica.describir_partida(choque)}."
                 )
 
 
@@ -704,9 +865,12 @@ class ResultadoPartidaSerializer(serializers.ModelSerializer):
             "observaciones",
         ]
         read_only_fields = ["registrado_en"]
+        # Con sesión de juez se llena solo (ver completar_registrado_por)
+        extra_kwargs = {"registrado_por": {"required": False}}
 
     def validate(self, attrs):
         resultado = self.instance
+        completar_registrado_por(self, attrs)
 
         if resultado is not None:
             if "partida" in attrs and attrs["partida"].pk != resultado.partida_id:
@@ -727,6 +891,18 @@ class ResultadoPartidaSerializer(serializers.ModelSerializer):
                 raise serializers.ValidationError(
                     {"partida": f"La partida tiene que estar en juego para registrar su resultado "
                                 f"(está {partida.get_estado_display().lower()})."}
+                )
+
+        # Por marcas: el resultado lo pone la API; a mano solo para desempatar
+        if torneo.disciplina.es_marca and partida.jugador_b_id is not None:
+            if not logica.empate_de_marcas(partida):
+                raise serializers.ValidationError(
+                    {"partida": "Esta partida se decide por marcas: el resultado se registra solo "
+                                "al completar los intentos. A mano solo se decide un empate de marcas."}
+                )
+            if valor_actual(self, attrs, "ganador") is None:
+                raise serializers.ValidationError(
+                    {"ganador": "Hay empate de marcas: indica quién gana el desempate."}
                 )
 
         ganador = valor_actual(self, attrs, "ganador")
@@ -768,13 +944,15 @@ class ResultadoPartidaSerializer(serializers.ModelSerializer):
         return attrs
 
     def create(self, validated_data):
-        # Resultado y cierre de la partida van juntos o no va ninguno
+        # Resultado, cierre de la partida y llamado de la siguiente van juntos o no va ninguno
         with transaction.atomic():
             resultado = super().create(validated_data)
             partida = resultado.partida
             partida.estado = Partida.Estado.FINALIZADA
             partida.hora_fin = timezone.now()
             partida.save(update_fields=["estado", "hora_fin"])
+            # Se liberó la mesa: si el evento tiene despacho automático, pasa el siguiente
+            logica.despachar_si_corresponde(partida.torneo.evento)
         return resultado
 
 
@@ -788,7 +966,7 @@ class IntentoSerializer(serializers.ModelSerializer):
     )
     torneo = serializers.IntegerField(source="inscripcion.torneo_id", read_only=True)
     torneo_nombre = serializers.CharField(source="inscripcion.torneo.nombre", read_only=True)
-    tiempo_texto = serializers.SerializerMethodField()
+    texto = serializers.SerializerMethodField()
 
     class Meta:
         model = Intento
@@ -798,40 +976,54 @@ class IntentoSerializer(serializers.ModelSerializer):
             "participante_nombre",
             "torneo",
             "torneo_nombre",
+            "partida",
             "ronda",
             "numero",
-            "tiempo_cs",
-            "penalizacion",
-            "tiempo_texto",
+            "valor",
+            "penalizado",
+            "nulo",
+            "texto",
             "registrado_por",
             "registrado_en",
         ]
         read_only_fields = ["registrado_en"]
-        # Si no se envía la ronda, se usa la ronda actual del torneo
-        extra_kwargs = {"ronda": {"required": False}}
+        # Si no se envía la ronda, se usa la de la partida o la actual del torneo.
+        # registrado_por se llena solo con la sesión del juez.
+        extra_kwargs = {"ronda": {"required": False}, "registrado_por": {"required": False}}
         # El intento repetido se revisa en validate() con un mensaje propio
         validators = []
 
-    def get_tiempo_texto(self, obj):
-        return texto_intento(obj.tiempo_cs, obj.penalizacion)
+    def get_texto(self, obj):
+        regla = obj.inscripcion.torneo.regla
+        if regla is None:
+            return ""
+        return texto_intento(obj.valor, obj.penalizado, obj.nulo, regla)
 
     def validate(self, attrs):
         intento = self.instance
+        completar_registrado_por(self, attrs)
 
         if intento is not None:
             if "inscripcion" in attrs and attrs["inscripcion"].pk != intento.inscripcion_id:
                 raise serializers.ValidationError(
                     {"inscripcion": "No se puede pasar un intento a otro competidor."}
                 )
+            if "partida" in attrs and getattr(attrs["partida"], "pk", None) != intento.partida_id:
+                raise serializers.ValidationError(
+                    {"partida": "No se puede pasar un intento a otra partida."}
+                )
             verificar_intento_editable(intento)
 
         inscripcion = valor_actual(self, attrs, "inscripcion")
+        partida = valor_actual(self, attrs, "partida")
         torneo = inscripcion.torneo
+        disciplina = torneo.disciplina
         nombre = inscripcion.participante.nombre_completo
 
-        if torneo.formato != Torneo.Formato.POR_MARCA:
+        # 1) El torneo y la inscripción
+        if not disciplina.es_marca:
             raise serializers.ValidationError(
-                {"inscripcion": "Los intentos son solo para torneos por marca."}
+                {"inscripcion": f'"{disciplina.nombre}" se decide por resultado: no lleva intentos.'}
             )
         if torneo.estado != Torneo.Estado.EN_CURSO:
             raise serializers.ValidationError(
@@ -842,11 +1034,36 @@ class IntentoSerializer(serializers.ModelSerializer):
                 {"inscripcion": f"La inscripción de {nombre} no está confirmada."}
             )
 
-        if intento is None:
-            ronda = attrs.get("ronda") or torneo.ronda_actual
+        # 2) Ranking (por_marca) o duelo (eliminación / por puntos)
+        if torneo.formato == Torneo.Formato.POR_MARCA:
+            if partida is not None:
+                raise serializers.ValidationError(
+                    {"partida": "En un torneo por marca los intentos van sin partida (es un ranking)."}
+                )
+            ronda_propia = torneo.ronda_actual
         else:
-            ronda = attrs.get("ronda", intento.ronda)
-        if ronda != torneo.ronda_actual:
+            if partida is None:
+                raise serializers.ValidationError(
+                    {"partida": "En este torneo los intentos van dentro de una partida: indica cuál."}
+                )
+            if partida.torneo_id != torneo.pk:
+                raise serializers.ValidationError(
+                    {"partida": f'La partida {partida.pk} es de otro torneo, no de "{torneo.nombre}".'}
+                )
+            if partida.jugador_b_id is None:
+                raise serializers.ValidationError({"partida": "Un pase libre (bye) no lleva intentos."})
+            if inscripcion.pk not in (partida.jugador_a_id, partida.jugador_b_id):
+                raise serializers.ValidationError(
+                    {"inscripcion": f"{nombre} no juega la partida {partida.pk}."}
+                )
+            if partida.estado not in (Partida.Estado.EN_JUEGO, Partida.Estado.FINALIZADA):
+                raise serializers.ValidationError(
+                    {"partida": "Primero pon la partida en juego (estado en_juego)."}
+                )
+            ronda_propia = partida.ronda
+
+        ronda = attrs.get("ronda") or (intento.ronda if intento is not None else ronda_propia)
+        if ronda != ronda_propia or ronda != torneo.ronda_actual:
             raise serializers.ValidationError(
                 {"ronda": f"Solo se registran intentos de la ronda actual ({torneo.ronda_actual})."}
             )
@@ -857,23 +1074,33 @@ class IntentoSerializer(serializers.ModelSerializer):
                 {"inscripcion": f"{nombre} no clasificó a la ronda {ronda}."}
             )
 
-        maximo = torneo.disciplina.intentos_por_ronda
+        # 3) El número de intento lo limita el torneo
         numero = valor_actual(self, attrs, "numero")
-        if not 1 <= numero <= maximo:
+        if not 1 <= numero <= torneo.intentos:
             raise serializers.ValidationError(
-                {"numero": f"En {torneo.disciplina.get_formato_marca_display()} "
-                           f"el intento va de 1 a {maximo}."}
+                {"numero": f"En este torneo cada uno hace {torneo.intentos} intento(s): va de 1 a {torneo.intentos}."}
             )
 
-        penalizacion = valor_actual(self, attrs, "penalizacion", Intento.Penalizacion.NINGUNA)
-        tiempo = valor_actual(self, attrs, "tiempo_cs")
-        if penalizacion == Intento.Penalizacion.DNF:
-            attrs["tiempo_cs"] = None  # un DNF no tiene tiempo
-        elif not tiempo:
-            raise serializers.ValidationError(
-                {"tiempo_cs": "Sin DNF el tiempo es obligatorio y mayor que 0 "
-                              "(en centésimas: 1234 = 12.34 s)."}
-            )
+        # 4) La marca: un nulo no tiene valor; si no, el valor es obligatorio
+        nulo = valor_actual(self, attrs, "nulo", False)
+        penalizado = valor_actual(self, attrs, "penalizado", False)
+        if nulo:
+            attrs["valor"] = None
+            attrs["penalizado"] = False
+        else:
+            if valor_actual(self, attrs, "valor") is None:
+                if disciplina.decimales:
+                    ejemplo = formatear(1234, torneo.regla)
+                    formato = f"entero sin punto: con {disciplina.decimales} decimal(es), 1234 = {ejemplo}"
+                else:
+                    formato = "un número entero"
+                raise serializers.ValidationError(
+                    {"valor": f"Si el intento no es nulo, la marca es obligatoria ({formato})."}
+                )
+            if penalizado and not disciplina.penalizacion:
+                raise serializers.ValidationError(
+                    {"penalizado": f'"{disciplina.nombre}" no tiene penalización.'}
+                )
 
         repetido = Intento.objects.filter(inscripcion=inscripcion, ronda=ronda, numero=numero)
         if intento is not None:
@@ -884,3 +1111,51 @@ class IntentoSerializer(serializers.ModelSerializer):
             )
 
         return attrs
+
+    def create(self, validated_data):
+        # El intento y el resultado del duelo van juntos o no va ninguno
+        with transaction.atomic():
+            intento = super().create(validated_data)
+            if intento.partida_id is not None:
+                logica.decidir_por_marcas(intento.partida, intento.registrado_por)
+        return intento
+
+    def update(self, instance, validated_data):
+        with transaction.atomic():
+            intento = super().update(instance, validated_data)
+            if intento.partida_id is not None:
+                logica.decidir_por_marcas(intento.partida, intento.registrado_por)
+        return intento
+
+
+# ---------------------------------------------------------------------------
+# Datos de entrada de las acciones (no corresponden a un modelo)
+# ---------------------------------------------------------------------------
+
+class AccesoSerializer(serializers.Serializer):
+    """POST /participantes/acceso/: el RUT y, si es juez o portero, su PIN."""
+
+    rut = serializers.CharField(max_length=20)
+    pin = serializers.CharField(max_length=6, required=False, allow_blank=True)
+
+    def validate_rut(self, value):
+        try:
+            return normalizar_rut(value)
+        except ValueError as error:
+            raise serializers.ValidationError(str(error))
+
+
+class IngresoSerializer(serializers.Serializer):
+    """POST /eventos/{id}/registrar_ingreso/ y anular_ingreso/: {"participante": <id>}."""
+
+    participante = serializers.PrimaryKeyRelatedField(queryset=Participante.objects.all())
+
+
+class InscripcionMasivaSerializer(serializers.Serializer):
+    """POST /torneos/{id}/inscribir/: varios participantes de una vez."""
+
+    participantes = serializers.ListField(
+        child=serializers.IntegerField(min_value=1), allow_empty=False, max_length=300
+    )
+    # True: quedan confirmadas (si hay cupo). False: quedan pendientes.
+    confirmar = serializers.BooleanField(default=True)

@@ -1,0 +1,26 @@
+meta {
+  name: Sesion falsa
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/torneos/
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer token-inventado
+}
+
+tests {
+  test("un token inventado responde 401", function () {
+    expect(res.getStatus()).to.equal(401);
+    expect(res.getBody()).to.have.property("detail");
+  });
+}
+
+docs {
+  Caso negativo. La app, al recibir 401, vuelve a la pantalla de entrada.
+}

@@ -1,0 +1,26 @@
+meta {
+  name: Filtrar por rol
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/participantes/?rol=juez
+  body: none
+  auth: none
+}
+
+params:query {
+  rol: juez
+}
+
+tests {
+  test("responde 200 y todos los que vienen son jueces", function () {
+    expect(res.getStatus()).to.equal(200);
+    const lista = res.getBody();
+    expect(lista).to.be.an("array").that.is.not.empty;
+    lista.forEach(function (p) {
+      expect(p.rol).to.equal("juez");
+    });
+  });
+}

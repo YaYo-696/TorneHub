@@ -1,0 +1,32 @@
+meta {
+  name: Intento antes de empezar
+  type: http
+  seq: 40
+}
+
+post {
+  url: {{baseUrl}}/intentos/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "inscripcion": {{inscAId}},
+    "partida": {{partidaPruebaId}},
+    "numero": 1,
+    "valor": 1000,
+    "registrado_por": "Juez Bruno"
+  }
+}
+
+tests {
+  test("sin poner el duelo en juego no se cargan marcas (400)", function () {
+    expect(res.getStatus()).to.equal(400);
+    expect(res.getBody()).to.have.property("partida");
+  });
+}
+
+docs {
+  Caso negativo.
+}

@@ -1,0 +1,28 @@
+meta {
+  name: Intento 2 de B
+  type: http
+  seq: 46
+}
+
+post {
+  url: {{baseUrl}}/intentos/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "inscripcion": {{inscBId}},
+    "partida": {{partidaPruebaId}},
+    "numero": 2,
+    "valor": 1000,
+    "registrado_por": "Juez Bruno"
+  }
+}
+
+tests {
+  test("registra el intento 2 de B (201)", function () {
+    expect(res.getStatus()).to.equal(201);
+    expect(res.getBody()).to.have.property("id");
+  });
+}

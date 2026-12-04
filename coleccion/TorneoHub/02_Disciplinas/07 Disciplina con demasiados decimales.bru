@@ -1,0 +1,30 @@
+meta {
+  name: Disciplina con demasiados decimales
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/disciplinas/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "nombre": "Natación {{sufijo}}",
+    "tipo_competencia": "marca",
+    "decimales": 4
+  }
+}
+
+tests {
+  test("más de 3 decimales responde 400", function () {
+    expect(res.getStatus()).to.equal(400);
+    expect(res.getBody()).to.have.property("decimales");
+  });
+}
+
+docs {
+  Caso negativo.
+}

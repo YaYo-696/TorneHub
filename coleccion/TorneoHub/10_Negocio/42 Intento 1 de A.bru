@@ -1,0 +1,28 @@
+meta {
+  name: Intento 1 de A
+  type: http
+  seq: 42
+}
+
+post {
+  url: {{baseUrl}}/intentos/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "inscripcion": {{inscAId}},
+    "partida": {{partidaPruebaId}},
+    "numero": 1,
+    "valor": 1000,
+    "registrado_por": "Juez Bruno"
+  }
+}
+
+tests {
+  test("registra el intento 1 de A (201)", function () {
+    expect(res.getStatus()).to.equal(201);
+    expect(res.getBody()).to.have.property("id");
+  });
+}

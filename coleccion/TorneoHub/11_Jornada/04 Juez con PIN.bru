@@ -1,0 +1,35 @@
+meta {
+  name: Juez con PIN
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/participantes/acceso/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "rut": "17.094.580-8",
+    "pin": "1234"
+  }
+}
+
+script:post-response {
+  bru.setVar("tokenJuez", res.getBody().token);
+}
+
+tests {
+  test("la jueza Carolina Gallardo entra con su PIN", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().participante.rol).to.equal("juez");
+    expect(res.getBody().participante).to.not.have.property("pin");
+    expect(res.getBody().participante.tiene_pin).to.equal(true);
+  });
+}
+
+docs {
+  PIN de demostración de jueces y porteros: 1234.
+}

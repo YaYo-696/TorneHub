@@ -5,13 +5,28 @@
  * - Distingue "sin conexión" (tipo "conexion") de "dato inválido" (tipo "validacion").
  * - Normaliza los errores de DRF por campo.
  *
+ * - Si hay sesión, manda el token: "Authorization: Bearer <token>" (ver
+ *   backend/torneos/acceso.py). Con eso la API sabe qué juez registra cada cosa.
+ * - Si la API responde 401 (sesión vencida o inválida), avisa para volver a la entrada.
+ *
  * La app nativa no pasa por CORS: CORS es una regla de los navegadores, y la
  * app no es un navegador. Por eso Django no necesita permitir su "origen".
  */
-import { API_URL } from "./config";
+import { urlApi } from "./servidor";
 
 const TIEMPO_MAXIMO_MS = 8000;
 const MENSAJE_REVISA = "Revisa los datos.";
+
+// --- Sesión: el token que entregó POST /participantes/acceso/ ----------------
+
+let token = null;
+let alVencer = null;
+
+/** La llama sesion.jsx al entrar (y con null al salir). */
+export function usarToken(nuevo, cuandoVenza = null) {
+  token = nuevo;
+  alVencer = cuandoVenza;
+}
 
 // --- Estado de conexión compartido (para el aviso "Sin conexión") ----------
 
@@ -41,7 +56,7 @@ function marcarConexion(valor) {
 export class ErrorApi extends Error {
   constructor({ tipo, mensaje, campos = {}, status = 0 }) {
     super(mensaje);
-    this.tipo = tipo; // "conexion" | "validacion" | "no_encontrado" | "conflicto" | "servidor"
+    this.tipo = tipo; // "conexion" | "validacion" | "sesion" | "prohibido" | "no_encontrado" | "conflicto" | "servidor"
     this.campos = campos;
     this.status = status;
     const deCampos = Object.values(campos);
@@ -76,7 +91,7 @@ function armarUrl(ruta, params) {
   const partes = Object.entries(params || {})
     .filter(([, valor]) => valor !== undefined && valor !== null && valor !== "")
     .map(([clave, valor]) => `${encodeURIComponent(clave)}=${encodeURIComponent(valor)}`);
-  return API_URL + ruta + (partes.length ? `?${partes.join("&")}` : "");
+  return urlApi() + ruta + (partes.length ? `?${partes.join("&")}` : "");
 }
 
 export async function pedir(ruta, { metodo = "GET", datos, params } = {}) {
@@ -85,12 +100,12 @@ export async function pedir(ruta, { metodo = "GET", datos, params } = {}) {
 
   let respuesta;
   try {
+    const headers = { Accept: "application/json" };
+    if (datos !== undefined) headers["Content-Type"] = "application/json";
+    if (token) headers.Authorization = `Bearer ${token}`;
     respuesta = await fetch(armarUrl(ruta, params), {
       method: metodo,
-      headers:
-        datos === undefined
-          ? { Accept: "application/json" }
-          : { Accept: "application/json", "Content-Type": "application/json" },
+      headers,
       body: datos === undefined ? undefined : JSON.stringify(datos),
       signal: control.signal,
     });
@@ -115,7 +130,14 @@ export async function pedir(ruta, { metodo = "GET", datos, params } = {}) {
   }
   if (respuesta.ok) return cuerpo;
 
-  const tipos = { 400: "validacion", 404: "no_encontrado", 409: "conflicto" };
+  if (respuesta.status === 401 && alVencer) {
+    // La sesión ya no vale: se vuelve a la entrada
+    const vencer = alVencer;
+    usarToken(null);
+    vencer();
+  }
+
+  const tipos = { 400: "validacion", 401: "sesion", 403: "prohibido", 404: "no_encontrado", 409: "conflicto" };
   const tipo = tipos[respuesta.status] || "servidor";
   const { general, campos } = tipo === "servidor" ? { general: "", campos: {} } : normalizarErrores(cuerpo);
 
@@ -135,4 +157,6 @@ export const api = {
   accion: (recurso, id, nombre, datos = {}) =>
     pedir(`/${recurso}/${id}/${nombre}/`, { metodo: "POST", datos }),
   consultar: (ruta, params) => pedir(ruta, { params }),
+  // Entrada a la app: { rut, pin } -> { participante, token }
+  acceso: (datos) => pedir("/participantes/acceso/", { metodo: "POST", datos }),
 };

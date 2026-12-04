@@ -1,0 +1,28 @@
+meta {
+  name: Juez sin PIN
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/participantes/acceso/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "rut": "17.094.580-8"
+  }
+}
+
+tests {
+  test("a un juez se le pide el PIN (400 con el error en pin)", function () {
+    expect(res.getStatus()).to.equal(400);
+    expect(res.getBody()).to.have.property("pin");
+  });
+}
+
+docs {
+  Caso negativo. Así la app sabe que tiene que mostrar el teclado del PIN.
+}

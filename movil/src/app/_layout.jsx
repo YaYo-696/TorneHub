@@ -1,39 +1,28 @@
-import { Tabs } from "expo-router";
-import { Text } from "react-native";
-import { colores } from "../ui";
-
-/** Ícono de la pestaña: un emoji (sin librerías de íconos extra). */
-function Icono({ emoji, focused }) {
-  return <Text style={{ fontSize: 22, opacity: focused ? 1 : 0.45 }}>{emoji}</Text>;
-}
+import { Stack } from "expo-router";
+import { useEffect, useState } from "react";
+import { cargarServidor } from "../servidor";
+import { SesionProvider } from "../sesion";
 
 /**
- * Tres pestañas (Expo Router: cada archivo de src/app/ es una pantalla).
- * No es el front achicado: es la herramienta de quien está de pie al lado de la mesa.
+ * Raíz de la app (Expo Router: cada archivo de src/app/ es una pantalla).
+ *
+ * Ya no hay pestañas fijas: la primera pantalla pide el RUT (index.jsx) y,
+ * según el rol de la persona, la app la lleva a SUS pantallas:
+ *   (jugador)/agenda.jsx   (juez)/arbitraje.jsx   (portero)/ingreso.jsx
+ * Las carpetas entre paréntesis son "grupos": ordenan los archivos pero no
+ * aparecen en la ruta (la agenda es "/agenda", no "/(jugador)/agenda").
  */
 export default function Layout() {
+  // Antes de la primera petición se lee la dirección del servidor guardada en el teléfono
+  const [listo, setListo] = useState(false);
+  useEffect(() => {
+    cargarServidor().finally(() => setListo(true));
+  }, []);
+  if (!listo) return null;
+
   return (
-    <Tabs
-      screenOptions={{
-        headerStyle: { backgroundColor: colores.menu },
-        headerTintColor: "#fff",
-        headerTitleStyle: { fontWeight: "700" },
-        tabBarActiveTintColor: colores.primario,
-        tabBarLabelStyle: { fontSize: 13, fontWeight: "600" },
-      }}
-    >
-      <Tabs.Screen
-        name="index"
-        options={{ title: "Jugador", tabBarIcon: ({ focused }) => <Icono emoji="👤" focused={focused} /> }}
-      />
-      <Tabs.Screen
-        name="juez"
-        options={{ title: "Juez", tabBarIcon: ({ focused }) => <Icono emoji="⏱️" focused={focused} /> }}
-      />
-      <Tabs.Screen
-        name="checkin"
-        options={{ title: "Check-in", tabBarIcon: ({ focused }) => <Icono emoji="✅" focused={focused} /> }}
-      />
-    </Tabs>
+    <SesionProvider>
+      <Stack screenOptions={{ headerShown: false }} />
+    </SesionProvider>
   );
 }

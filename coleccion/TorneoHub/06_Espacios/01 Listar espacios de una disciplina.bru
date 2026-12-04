@@ -1,0 +1,23 @@
+meta {
+  name: Listar espacios de una disciplina
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/espacios/?activo=true&disciplina=5
+  body: none
+  auth: none
+}
+
+params:query {
+  activo: true
+  disciplina: 5
+}
+
+tests {
+  test("responde 200 y trae los espacios donde se juega Cubo 3x3", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody()).to.be.an("array").that.is.not.empty;
+  });
+}

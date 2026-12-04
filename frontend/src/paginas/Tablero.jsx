@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { api } from "../api.js";
-import { hora } from "../formato.js";
+import { conUnidad, hora } from "../formato.js";
 
 const CADA_MS = 5000; // polling: se pide el tablero cada 5 segundos
 
@@ -54,7 +54,15 @@ export default function Tablero() {
 }
 
 function ContenidoTablero({ datos }) {
-  const { evento, llamados, en_juego: enJuego, ultimos_resultados: resultados, rankings_marca: rankings } = datos;
+  const {
+    evento,
+    llamados,
+    en_juego: enJuego,
+    proximas = [],
+    ultimos_resultados: resultados,
+    rankings_marca: rankings,
+    campeones = [],
+  } = datos;
 
   return (
     <>
@@ -84,6 +92,16 @@ function ContenidoTablero({ datos }) {
         </div>
       </section>
 
+      {campeones.length > 0 && (
+        <section className="tablero-campeones">
+          {campeones.map((c) => (
+            <div key={c.torneo} className="tablero-campeon">
+              🏆 <strong>{c.campeon || "—"}</strong> <span>{c.torneo_nombre}</span>
+            </div>
+          ))}
+        </section>
+      )}
+
       <div className="tablero-grilla">
         <section>
           <h2>▶ En juego</h2>
@@ -97,6 +115,25 @@ function ContenidoTablero({ datos }) {
                 </span>
                 <small>
                   {p.torneo_nombre} · desde las {hora(p.hora_inicio)}
+                  {p.marcas && ` · ${p.marcas.a.intentos.length + p.marcas.b.intentos.length} intento(s) cargados`}
+                </small>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section>
+          <h2>⏭ Próximas</h2>
+          {proximas.length === 0 && <p className="tablero-vacio">No hay partidas en espera.</p>}
+          <ul className="tablero-lista">
+            {proximas.map((p) => (
+              <li key={p.id}>
+                <span>
+                  {p.jugador_a_nombre} <em>vs</em> {p.jugador_b_nombre}
+                </span>
+                <small>
+                  {p.torneo_nombre} · Ronda {p.ronda}
+                  {p.hora_programada && ` · ${hora(p.hora_programada)}`}
                 </small>
               </li>
             ))}
@@ -118,6 +155,9 @@ function ContenidoTablero({ datos }) {
                     <strong>Empate</strong>
                   )}
                   {r.puntaje_a !== null && r.puntaje_b !== null && ` (${r.puntaje_a}-${r.puntaje_b})`}
+                  {r.observaciones?.startsWith("Decidido por marcas") && (
+                    <small> · {r.observaciones.replace("Decidido por marcas: ", "").replace(/\.$/, "")}</small>
+                  )}
                 </span>
                 <small>
                   {r.jugador_a_nombre} vs {r.jugador_b_nombre} · {r.torneo_nombre}
@@ -133,7 +173,7 @@ function ContenidoTablero({ datos }) {
           {rankings.map((ranking) => (
             <div key={ranking.torneo} className="tablero-ranking">
               <h2>
-                🧊 {ranking.torneo_nombre} <small>· Ronda {ranking.ronda}</small>
+                🏅 {ranking.torneo_nombre} <small>· Ronda {ranking.ronda}</small>
               </h2>
               <table>
                 <tbody>
@@ -141,8 +181,8 @@ function ContenidoTablero({ datos }) {
                     <tr key={fila.inscripcion}>
                       <td className="tablero-posicion">{fila.posicion}</td>
                       <td>{fila.participante_nombre}</td>
-                      <td className="tablero-tiempo">{fila.promedio || "…"}</td>
-                      <td className="tablero-mejor">mejor {fila.mejor || "—"}</td>
+                      <td className="tablero-tiempo">{conUnidad(fila.resultado, ranking.marca?.unidad) || "…"}</td>
+                      <td className="tablero-mejor">mejor {conUnidad(fila.mejor, ranking.marca?.unidad) || "—"}</td>
                     </tr>
                   ))}
                 </tbody>

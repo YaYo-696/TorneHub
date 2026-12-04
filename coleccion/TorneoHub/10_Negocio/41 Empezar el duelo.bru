@@ -1,0 +1,25 @@
+meta {
+  name: Empezar el duelo
+  type: http
+  seq: 41
+}
+
+patch {
+  url: {{baseUrl}}/partidas/{{partidaPruebaId}}/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "espacio": {{espacioPruebaId}},
+    "estado": "en_juego"
+  }
+}
+
+tests {
+  test("el duelo queda en juego", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().estado).to.equal("en_juego");
+  });
+}

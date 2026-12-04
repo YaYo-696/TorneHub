@@ -597,7 +597,7 @@ td.acciones > * {
 }
 .tablero-grilla {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr 1fr 1fr;
   gap: 32px;
   margin-top: 28px;
 }
@@ -656,4 +656,306 @@ td.acciones > * {
   color: #9fb0c3;
   font-size: 1rem;
   text-align: right;
+}
+
+/* --- Marcas (disciplinas por marcas: ranking y duelos) --- */
+.carga-marcas {
+  margin: 8px 0 4px;
+}
+.carga-marcas .fila-formulario input[type="text"] {
+  width: 110px;
+}
+.casilla-chica {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+.marca-chica {
+  font-variant-numeric: tabular-nums;
+  color: var(--texto-suave);
+  font-size: 0.85rem;
+}
+.marcas-partida {
+  display: flex;
+  gap: 6px;
+  margin: 2px 0 6px;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.9rem;
+}
+.lista-duelos {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+}
+.lista-duelos > li {
+  border-top: 1px solid var(--borde);
+  padding: 10px 0;
+}
+.duelo-resumen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.duelo-resumen strong {
+  font-variant-numeric: tabular-nums;
+}
+
+
+/* --- Menú agrupado --------------------------------------------------------- */
+
+.menu-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 14px;
+}
+.menu-grupo-titulo {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #8b98a8;
+  padding: 0 10px 4px;
+}
+
+/* --- Centro de control de la jornada ---------------------------------------- */
+
+.selector-evento select {
+  font-size: 1rem;
+  padding: 6px 8px;
+  margin: 4px 0;
+}
+.interruptor {
+  border-style: dashed;
+}
+.interruptor.encendido {
+  background: #e7f6ec;
+  border-color: var(--ok);
+  color: var(--ok);
+  border-style: solid;
+  font-weight: 600;
+}
+.indicadores {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.indicador {
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.indicador-numero {
+  font-size: 1.9rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.indicador-numero small {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--texto-suave);
+}
+.indicador-texto {
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+}
+.barra-progreso {
+  height: 6px;
+  background: #e8ebef;
+  border-radius: 3px;
+  overflow: hidden;
+  margin: 6px 0;
+}
+.barra-progreso > div {
+  height: 100%;
+  background: var(--primario);
+  transition: width 0.4s;
+}
+.jornada-grilla {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: 24px;
+  align-items: start;
+}
+.titulo-seccion {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.tarjetas-torneo {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 12px;
+}
+.tarjeta-torneo {
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-left: 5px solid var(--borde);
+  border-radius: var(--radio);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.tarjeta-torneo.estado-en_curso {
+  border-left-color: var(--primario);
+}
+.tarjeta-torneo.estado-inscripciones_abiertas {
+  border-left-color: #b58100;
+}
+.tarjeta-torneo.estado-finalizado {
+  border-left-color: var(--ok);
+  opacity: 0.85;
+}
+.tarjeta-torneo header {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: start;
+}
+.tarjeta-torneo p {
+  margin: 0;
+}
+.tarjeta-pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.siguiente-texto {
+  color: var(--texto-suave);
+  font-size: 0.92rem;
+  flex: 1 1 100%;
+}
+.mesas-grilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.mesa-tarjeta {
+  border-radius: var(--radio);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  border: 1px solid var(--borde);
+  background: var(--superficie);
+  font-size: 0.9rem;
+}
+.mesa-tarjeta.libre {
+  border-color: #9fd3ad;
+  background: #f1faf3;
+}
+.mesa-tarjeta.ocupada.estado-llamada {
+  border-color: #e5b75a;
+  background: #fff8e8;
+}
+.mesa-tarjeta.ocupada.estado-en_juego {
+  border-color: #8fb2e6;
+  background: #eef4fd;
+}
+.mesa-tarjeta small {
+  color: var(--texto-suave);
+}
+.cola {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cola li {
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.cola li.lista {
+  border-color: var(--ok);
+}
+.texto-ok {
+  color: var(--ok);
+}
+
+/* --- Inscribir a varios e importar personas ------------------------------- */
+
+.inscribir-varios {
+  margin-bottom: 16px;
+}
+.inscribir-varios input[type="search"] {
+  min-width: 280px;
+  padding: 6px 8px;
+}
+.lista-elegible {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 4px 12px;
+  max-height: 260px;
+  overflow-y: auto;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  padding: 8px;
+  margin-top: 8px;
+}
+.lista-elegible label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 3px 4px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.lista-elegible label.elegido {
+  background: #eef4fd;
+}
+.area-importar {
+  width: 100%;
+  font-family: ui-monospace, monospace;
+  font-size: 0.9rem;
+  padding: 8px;
+}
+.lista-resultados {
+  list-style: none;
+  padding: 0;
+  font-size: 0.9rem;
+}
+.lista-resultados li.ok {
+  color: var(--ok);
+}
+.lista-resultados li.error {
+  color: var(--peligro);
+}
+
+/* --- Tablero: campeones --------------------------------------------------- */
+
+.tablero-campeones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+.tablero-campeon {
+  background: #2a2207;
+  border: 1px solid #a07c12;
+  color: #ffd866;
+  border-radius: 10px;
+  padding: 10px 18px;
+}
+.tablero-campeon span {
+  color: #d8c48a;
+  font-size: 1rem;
+  margin-left: 6px;
 }

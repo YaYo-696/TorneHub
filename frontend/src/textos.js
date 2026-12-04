@@ -7,19 +7,14 @@ export const ESTADOS_EVENTO = [
 ];
 
 export const TIPOS_COMPETENCIA = [
-  ["enfrentamiento", "Enfrentamiento (1 vs 1)"],
-  ["marca", "Marca por tiempo"],
-];
-
-export const FORMATOS_MARCA = [
-  ["ao5", "Ao5 (promedio de 5)"],
-  ["mo3", "Mo3 (media de 3)"],
+  ["enfrentamiento", "Por resultado (se informa quién ganó)"],
+  ["marca", "Por marcas (cada uno registra intentos)"],
 ];
 
 export const FORMATOS_TORNEO = [
   ["eliminacion_directa", "Eliminación directa"],
   ["por_puntos", "Por puntos"],
-  ["por_marca", "Por marca (tiempo)"],
+  ["por_marca", "Por marca (ranking por rondas)"],
 ];
 
 export const ESTADOS_TORNEO = [
@@ -29,18 +24,16 @@ export const ESTADOS_TORNEO = [
   ["finalizado", "Finalizado"],
 ];
 
+export const ROLES = [
+  ["jugador", "Jugador"],
+  ["juez", "Juez"],
+  ["portero", "Portero"],
+];
+
 export const ESTADOS_INSCRIPCION = [
   ["pendiente", "Pendiente"],
   ["confirmada", "Confirmada"],
   ["cancelada", "Cancelada"],
-];
-
-export const TIPOS_ESPACIO = [
-  ["mesa", "Mesa"],
-  ["estacion_cubo", "Estación de cubo"],
-  ["consola", "Consola"],
-  ["tablero", "Tablero"],
-  ["otro", "Otro"],
 ];
 
 export const ESTADOS_PARTIDA = [
@@ -48,12 +41,6 @@ export const ESTADOS_PARTIDA = [
   ["llamada", "Llamada a mesa"],
   ["en_juego", "En juego"],
   ["finalizada", "Finalizada"],
-];
-
-export const PENALIZACIONES = [
-  ["ninguna", "Sin penalización"],
-  ["mas_dos", "+2"],
-  ["dnf", "DNF"],
 ];
 
 /** [["a", "A"]] -> [{ valor: "a", texto: "A" }] (para los <select>) */

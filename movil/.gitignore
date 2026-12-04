@@ -41,3 +41,6 @@ example
 # generated native folders
 /ios
 /android
+
+# APK generada por generar_apk.sh (pesa ~60 MB: se entrega aparte, no va en git)
+/TorneoHub.apk

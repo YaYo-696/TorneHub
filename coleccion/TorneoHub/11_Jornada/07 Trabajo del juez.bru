@@ -1,0 +1,29 @@
+meta {
+  name: Trabajo del juez
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/eventos/4/trabajo_juez/
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{tokenJuez}}
+}
+
+tests {
+  test("trae las partidas activas y las estaciones de marcas", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().partidas).to.be.an("array");
+    const cubo = res.getBody().estaciones.find(function (e) { return e.torneo === 4; });
+    expect(cubo.marca.intentos).to.equal(5);
+    expect(cubo.competidores).to.be.an("array");
+  });
+}
+
+docs {
+  Con la sesión de la jueza (Authorization: Bearer).
+}

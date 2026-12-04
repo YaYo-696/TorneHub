@@ -1,0 +1,30 @@
+meta {
+  name: Panel del evento 4
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/eventos/4/panel/
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde el centro de control de la jornada", function () {
+    expect(res.getStatus()).to.equal(200);
+    const panel = res.getBody();
+    expect(panel.resumen).to.have.property("mesas_libres");
+    expect(panel.torneos).to.be.an("array");
+    expect(panel.mesas).to.be.an("array");
+    expect(panel.cola).to.be.an("array");
+  });
+  test("cada torneo trae su siguiente paso", function () {
+    const magic = res.getBody().torneos.find(function (t) { return t.id === 5; });
+    expect(magic.siguiente.accion).to.equal("iniciar");
+  });
+}
+
+docs {
+  Una sola petición con todo lo que el organizador necesita: resumen, torneos con su siguiente paso, mesas y la cola de partidas con el motivo de espera.
+}

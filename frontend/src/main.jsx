@@ -6,7 +6,7 @@ import DetalleTorneo from "./paginas/DetalleTorneo.jsx";
 import Disciplinas from "./paginas/Disciplinas.jsx";
 import Espacios from "./paginas/Espacios.jsx";
 import Eventos from "./paginas/Eventos.jsx";
-import Intentos from "./paginas/Intentos.jsx";
+import Jornada from "./paginas/Jornada.jsx";
 import NoEncontrada from "./paginas/NoEncontrada.jsx";
 import Participantes from "./paginas/Participantes.jsx";
 import Partidas from "./paginas/Partidas.jsx";
@@ -22,12 +22,12 @@ createRoot(document.getElementById("root")).render(
         <Route path="/tablero/:eventoId" element={<Tablero />} />
 
         <Route element={<Layout />}>
-          <Route index element={<Navigate to="/torneos" replace />} />
+          <Route index element={<Navigate to="/jornada" replace />} />
+          <Route path="jornada" element={<Jornada />} />
           <Route path="eventos" element={<Eventos />} />
           <Route path="torneos" element={<Torneos />} />
           <Route path="torneos/:id" element={<DetalleTorneo />} />
           <Route path="partidas" element={<Partidas />} />
-          <Route path="intentos" element={<Intentos />} />
           <Route path="participantes" element={<Participantes />} />
           <Route path="disciplinas" element={<Disciplinas />} />
           <Route path="espacios" element={<Espacios />} />

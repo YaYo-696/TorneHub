@@ -16,5 +16,6 @@ tests {
     expect(res.getBody().estado).to.equal("en_curso");
     expect(res.getBody().ronda_actual).to.equal(1);
     expect(res.getBody().campeon).to.equal(null);
+    expect(res.getBody().partidas_creadas).to.have.lengthOf(1);
   });
 }

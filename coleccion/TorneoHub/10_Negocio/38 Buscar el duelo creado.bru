@@ -1,0 +1,27 @@
+meta {
+  name: Buscar el duelo creado
+  type: http
+  seq: 38
+}
+
+get {
+  url: {{baseUrl}}/partidas/?torneo={{torneoPruebaId}}
+  body: none
+  auth: none
+}
+
+params:query {
+  torneo: {{torneoPruebaId}}
+}
+
+script:post-response {
+  bru.setVar("partidaPruebaId", res.getBody()[0].id);
+}
+
+tests {
+  test("iniciar creó un duelo A contra B que se decide por marcas", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody()).to.have.lengthOf(1);
+    expect(res.getBody()[0].tipo_competencia).to.equal("marca");
+  });
+}

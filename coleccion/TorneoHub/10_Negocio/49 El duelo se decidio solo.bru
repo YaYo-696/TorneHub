@@ -1,0 +1,22 @@
+meta {
+  name: El duelo se decidio solo
+  type: http
+  seq: 49
+}
+
+get {
+  url: {{baseUrl}}/partidas/{{partidaPruebaId}}/
+  body: none
+  auth: none
+}
+
+tests {
+  test("la API finalizó el duelo: 11.00 contra 10.33, gana B", function () {
+    expect(res.getStatus()).to.equal(200);
+    const partida = res.getBody();
+    expect(partida.estado).to.equal("finalizada");
+    expect(partida.ganador_nombre).to.equal("Duelista B Bruno");
+    expect(partida.marcas.a.resultado).to.equal("11.00");
+    expect(partida.marcas.b.resultado).to.equal("10.33");
+  });
+}

@@ -1,0 +1,17 @@
+meta {
+  name: Limpiar estacion
+  type: http
+  seq: 52
+}
+
+delete {
+  url: {{baseUrl}}/espacios/{{espacioPruebaId}}/
+  body: none
+  auth: none
+}
+
+tests {
+  test("borra el dato de prueba (204)", function () {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

@@ -1,0 +1,19 @@
+meta {
+  name: Finalizar torneo por puntos
+  type: http
+  seq: 25
+}
+
+post {
+  url: {{baseUrl}}/torneos/{{torneoPruebaId}}/finalizar/
+  body: none
+  auth: none
+}
+
+tests {
+  test("cierra el torneo y el campeón es el primero de la tabla", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().estado).to.equal("finalizado");
+    expect(res.getBody().campeon).to.equal("Jugador B Bruno");
+  });
+}

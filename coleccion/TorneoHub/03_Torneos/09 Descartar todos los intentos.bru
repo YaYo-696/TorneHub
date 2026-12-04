@@ -1,0 +1,36 @@
+meta {
+  name: Descartar todos los intentos
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/torneos/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "evento": 4,
+    "disciplina": 5,
+    "nombre": "Descartes imposibles (mal)",
+    "formato": "por_marca",
+    "cupo_maximo": 8,
+    "clasifican_por_ronda": 2,
+    "intentos": 3,
+    "descartar_mejores": 1,
+    "descartar_peores": 2
+  }
+}
+
+tests {
+  test("tiene que contar al menos un intento (400)", function () {
+    expect(res.getStatus()).to.equal(400);
+    expect(res.getBody()).to.have.property("descartar_peores");
+  });
+}
+
+docs {
+  Caso negativo.
+}

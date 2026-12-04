@@ -14,13 +14,14 @@ Qué hace, en orden:
   5. Levanta Django (0.0.0.0:8000) y el front (Vite, localhost:5173) en segundo
      plano, con sus registros en la carpeta logs/.
   6. Abre en el navegador el panel y el tablero del evento en curso.
-  7. Levanta Expo en esta misma terminal, para ver el QR que se escanea con Expo Go.
+  7. Muestra la IP que hay que escribir en la APK (Servidor → Cambiar).
+     Con --expo, en cambio, levanta Expo para desarrollar la app con Expo Go.
 
-Ctrl+C detiene TODO (Django, front y Expo).
+Ctrl+C detiene TODO.
 
 Opciones:
   --demo           recarga los datos de demostración antes de levantar (cargar_demo)
-  --sin-app        no levanta Expo (solo API y front)
+  --expo           levanta además Expo (desarrollo de la app con Expo Go)
   --sin-navegador  no abre pestañas en el navegador
   --sin-ip         no toca la IP en los archivos de configuración
 
@@ -56,6 +57,10 @@ procesos = []  # procesos en segundo plano que hay que apagar al salir
 # ---------------------------------------------------------------------------
 # Mensajes
 # ---------------------------------------------------------------------------
+
+# Módulos nativos que usa la APK y que no venían en la versión anterior de la app
+MODULOS_APK = ["@react-native-async-storage/async-storage", "expo-build-properties"]
+
 
 def paso(texto):
     print(f"\n▶ {texto}", flush=True)
@@ -263,7 +268,7 @@ def main():
 
     parser = argparse.ArgumentParser(description="Levanta TorneoHub Campus (API, front y app).")
     parser.add_argument("--demo", action="store_true", help="recarga los datos de demostración (cargar_demo)")
-    parser.add_argument("--sin-app", action="store_true", help="no levanta Expo")
+    parser.add_argument("--expo", action="store_true", help="levanta Expo para desarrollar la app")
     parser.add_argument("--sin-navegador", action="store_true", help="no abre el navegador")
     parser.add_argument("--sin-ip", action="store_true", help="no toca la IP en los archivos de configuración")
     opciones = parser.parse_args()
@@ -307,7 +312,7 @@ def main():
     # 3. Dependencias de Node
     npm = comando("npm")
     paso("Dependencias del front y de la app")
-    carpetas = [FRONTEND] + ([] if opciones.sin_app else [MOVIL])
+    carpetas = [FRONTEND] + ([MOVIL] if opciones.expo else [])
     for carpeta in carpetas:
         if (carpeta / "node_modules").exists():
             ok(f"{carpeta.name}: ya instaladas")
@@ -315,6 +320,11 @@ def main():
             print(f"  … instalando en {carpeta.name}/ (la primera vez tarda unos minutos)", flush=True)
             correr([npm, "install"], carpeta, f"npm install en {carpeta.name}/")
             ok(f"{carpeta.name}: instaladas")
+    if opciones.expo:
+        faltan = [m for m in MODULOS_APK if not (MOVIL / "node_modules" / m).exists()]
+        if faltan:
+            correr([comando("npx"), "expo", "install", *faltan], MOVIL, "expo install")
+            ok("movil: módulos de la APK instalados (" + ", ".join(faltan) + ")")
 
     # 4. Django y front en segundo plano
     paso("Levantando la API y el front")
@@ -332,24 +342,25 @@ def main():
     evento = evento_en_curso()
     url_tablero = f"{URL_FRONT}/tablero/{evento}" if evento else None
     if not opciones.sin_navegador:
-        webbrowser.open(f"{URL_FRONT}/torneos")
+        webbrowser.open(f"{URL_FRONT}/jornada" + (f"?evento={evento}" if evento else ""))
         if url_tablero:
             webbrowser.open(url_tablero)
 
     # 6. Resumen
     print("\n" + "─" * 64)
-    print(f"  Panel del organizador   {URL_FRONT}/torneos")
+    print(f"  Centro de control       {URL_FRONT}/jornada")
     if url_tablero:
         print(f"  Tablero del hall        {url_tablero}")
     print(f"  API navegable           {URL_API}")
     if ip:
         print(f"  API para el teléfono    http://{ip}:8000/api")
+        print(f"  En la APK               Servidor → Cambiar → {ip}")
     print("  Registros               logs/django.log · logs/front.log")
     print("  Para detener TODO       Ctrl+C")
     print("─" * 64, flush=True)
 
-    # 7. Expo en primer plano (muestra el QR)
-    if opciones.sin_app:
+    # 7. Expo en primer plano solo con --expo (si no, se usa la APK instalada)
+    if not opciones.expo:
         print("\nTodo corriendo. Ctrl+C para detener.", flush=True)
         while all(p.poll() is None for p in procesos):
             time.sleep(1)

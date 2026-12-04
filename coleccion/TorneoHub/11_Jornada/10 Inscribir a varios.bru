@@ -1,0 +1,36 @@
+meta {
+  name: Inscribir a varios
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{baseUrl}}/torneos/5/inscribir/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "participantes": [{{jornadaId}}, 20],
+    "confirmar": true
+  }
+}
+
+script:post-response {
+  bru.setVar("jornadaInscripcionId", res.getBody().detalle[0].inscripcion_id);
+}
+
+tests {
+  test("inscribe al jugador y rechaza a la jueza, cada uno con su motivo", function () {
+    expect(res.getStatus()).to.equal(200);
+    const detalle = res.getBody().detalle;
+    expect(detalle[0].ok).to.equal(true);
+    expect(detalle[1].ok).to.equal(false);
+    expect(res.getBody().inscritos).to.equal(1);
+  });
+}
+
+docs {
+  Inscripción masiva: cada persona pasa por las mismas reglas que POST /inscripciones/.
+}

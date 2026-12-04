@@ -10,6 +10,11 @@ post {
   auth: none
 }
 
+script:post-response {
+  // iniciar arma solo el pareo A contra B (por puntos)
+  bru.setVar("partidaPruebaId", res.getBody().partidas_creadas[0]);
+}
+
 tests {
   test("el torneo queda en curso", function () {
     expect(res.getStatus()).to.equal(200);

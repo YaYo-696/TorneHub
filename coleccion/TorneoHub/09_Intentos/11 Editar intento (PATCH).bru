@@ -12,14 +12,14 @@ patch {
 
 body:json {
   {
-    "penalizacion": "dnf"
+    "nulo": true
   }
 }
 
 tests {
-  test("PATCH a DNF responde 200 y deja el tiempo en null", function () {
+  test("PATCH a nulo responde 200 y deja el valor en null", function () {
     expect(res.getStatus()).to.equal(200);
-    expect(res.getBody().tiempo_cs).to.equal(null);
-    expect(res.getBody().tiempo_texto).to.equal("DNF");
+    expect(res.getBody().valor).to.equal(null);
+    expect(res.getBody().texto).to.equal("Nulo");
   });
 }

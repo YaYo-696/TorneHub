@@ -12,7 +12,7 @@ post {
 
 body:json {
   {
-    "evento": 4,
+    "evento": 5,
     "disciplina": 1,
     "nombre": "Liga de prueba Bruno",
     "formato": "por_puntos",
@@ -30,4 +30,8 @@ tests {
     expect(res.getStatus()).to.equal(201);
     expect(res.getBody()).to.have.property("id");
   });
+}
+
+docs {
+  Se crea en el evento 5, que tiene el despacho automático apagado: así la prueba no mueve las mesas de la jornada en curso (evento 4).
 }

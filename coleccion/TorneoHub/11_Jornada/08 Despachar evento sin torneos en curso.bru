@@ -1,0 +1,23 @@
+meta {
+  name: Despachar evento sin torneos en curso
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/eventos/5/despachar/
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde las llamadas y las que esperan", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().llamadas).to.be.an("array");
+    expect(res.getBody().en_espera).to.be.an("array");
+  });
+}
+
+docs {
+  En el evento 5 no hay nada que llamar. En el evento 4 el despacho es automático: se llama solo cuando se libera una mesa.
+}

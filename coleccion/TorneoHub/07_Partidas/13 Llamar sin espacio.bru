@@ -1,0 +1,28 @@
+meta {
+  name: Llamar sin espacio
+  type: http
+  seq: 13
+}
+
+patch {
+  url: {{baseUrl}}/partidas/{{partidaId}}/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "estado": "llamada"
+  }
+}
+
+tests {
+  test("llamar una partida sin espacio responde 400", function () {
+    expect(res.getStatus()).to.equal(400);
+    expect(res.getBody()).to.have.property("espacio");
+  });
+}
+
+docs {
+  Caso negativo: para llamar o jugar una partida hay que asignarle un espacio.
+}

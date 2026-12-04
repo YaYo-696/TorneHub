@@ -151,10 +151,23 @@ CORS_ALLOWED_ORIGINS = leer_lista(
 
 # --- Django REST Framework ---
 REST_FRAMEWORK = {
-    # MVP sin login: cualquiera lee y escribe (la fase 8 opcional agrega tokens)
+    # Quién hace la petición:
+    # - TokenDeSesion: la app móvil manda "Authorization: Bearer <token>" (torneos/acceso.py).
+    # - Session y Basic: el login de la API navegable (/api-auth/).
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "torneos.acceso.TokenDeSesion",
+        "rest_framework.authentication.SessionAuthentication",
+        "rest_framework.authentication.BasicAuthentication",
+    ],
+    # Lectura y escritura abiertas (el front web es el PC de la organización).
+    # Con sesión de jugador, la app no puede registrar resultados ni ingresos.
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.AllowAny",
     ],
+    # Límite de intentos de la entrada a la app (para que nadie adivine un PIN)
+    "DEFAULT_THROTTLE_RATES": {
+        "acceso": "20/min",
+    },
     # Sin paginación: las listas se devuelven como arreglos simples
     "DEFAULT_PAGINATION_CLASS": None,
     # Renderers por defecto: JSON + API navegable

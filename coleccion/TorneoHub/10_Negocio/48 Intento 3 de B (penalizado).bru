@@ -1,0 +1,29 @@
+meta {
+  name: Intento 3 de B (penalizado)
+  type: http
+  seq: 48
+}
+
+post {
+  url: {{baseUrl}}/intentos/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "inscripcion": {{inscBId}},
+    "partida": {{partidaPruebaId}},
+    "numero": 3,
+    "valor": 1000,
+    "penalizado": true,
+    "registrado_por": "Juez Bruno"
+  }
+}
+
+tests {
+  test("el intento penalizado suma los 2.00 de la disciplina", function () {
+    expect(res.getStatus()).to.equal(201);
+    expect(res.getBody().texto).to.equal("12.00+");
+  });
+}

@@ -1,0 +1,32 @@
+meta {
+  name: Torneo por marcas sin intentos
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/torneos/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "evento": 4,
+    "disciplina": 5,
+    "nombre": "Duelos sin intentos (mal)",
+    "formato": "eliminacion_directa",
+    "cupo_maximo": 8
+  }
+}
+
+tests {
+  test("una disciplina por marcas exige indicar los intentos (400)", function () {
+    expect(res.getStatus()).to.equal(400);
+    expect(res.getBody()).to.have.property("intentos");
+  });
+}
+
+docs {
+  Caso negativo: cuántos intentos hace cada uno lo define el torneo.
+}

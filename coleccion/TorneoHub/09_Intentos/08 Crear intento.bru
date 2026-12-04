@@ -14,7 +14,7 @@ body:json {
   {
     "inscripcion": {{inscAId}},
     "numero": 1,
-    "tiempo_cs": 1234,
+    "valor": 1234,
     "registrado_por": "Juez Bruno"
   }
 }
@@ -28,8 +28,12 @@ tests {
     expect(res.getStatus()).to.equal(201);
     expect(res.getBody()).to.have.property("id");
   });
-  test("muestra 12.34 y queda en la ronda actual (1)", function () {
-    expect(res.getBody().tiempo_texto).to.equal("12.34");
+  test("con 2 decimales muestra 12.34 y queda en la ronda actual (1)", function () {
+    expect(res.getBody().texto).to.equal("12.34");
     expect(res.getBody().ronda).to.equal(1);
   });
+}
+
+docs {
+  Cubo 3x3 tiene 2 decimales: valor 1234 = 12.34 s.
 }

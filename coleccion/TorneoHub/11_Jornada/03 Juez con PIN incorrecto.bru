@@ -1,0 +1,29 @@
+meta {
+  name: Juez con PIN incorrecto
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/participantes/acceso/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "rut": "17.094.580-8",
+    "pin": "0000"
+  }
+}
+
+tests {
+  test("PIN incorrecto responde 400", function () {
+    expect(res.getStatus()).to.equal(400);
+    expect(res.getBody()).to.have.property("pin");
+  });
+}
+
+docs {
+  Caso negativo. La entrada admite 20 intentos por minuto (ScopedRateThrottle).
+}

@@ -2,21 +2,23 @@ import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { api } from "../api.js";
 import { Aviso, EstadoCarga, Etiqueta } from "../componentes/Basicos.jsx";
-import { puntos } from "../formato.js";
+import CargaMarcas from "../componentes/CargaMarcas.jsx";
+import { conUnidad, puntos } from "../formato.js";
 import { useDatos } from "../useDatos.js";
 import {
   ESTADOS_INSCRIPCION,
   ESTADOS_PARTIDA,
   ESTADOS_TORNEO,
   etiqueta,
-  FORMATOS_MARCA,
   FORMATOS_TORNEO,
 } from "../textos.js";
 
 /**
  * Detalle de un torneo: datos, botones de las acciones (iniciar, siguiente
  * ronda, finalizar), inscripciones con check-in y, según el formato, el
- * cuadro de eliminación, la tabla de puntos o el ranking del cubo.
+ * cuadro de eliminación, la tabla de puntos o el ranking por marca.
+ * Si la disciplina es por marcas, también la carga de marcas: del ranking
+ * (formato por_marca) o de cada duelo (eliminación y por puntos).
  */
 export default function DetalleTorneo() {
   const { id } = useParams();
@@ -67,12 +69,17 @@ export default function DetalleTorneo() {
         <div>
           <h1>{t.nombre}</h1>
           <p className="descripcion">
-            {t.disciplina_nombre} · {etiqueta(FORMATOS_TORNEO, t.formato)}
-            {t.formato_marca && ` · ${etiqueta(FORMATOS_MARCA, t.formato_marca)}`} · {t.evento_nombre}
+            {t.disciplina_nombre} · {etiqueta(FORMATOS_TORNEO, t.formato)} · {t.evento_nombre}
           </p>
+          {t.marca && <p className="secundario">{t.marca.descripcion}</p>}
           <p>
             <Etiqueta valor={t.estado} pares={ESTADOS_TORNEO} />{" "}
-            {t.ronda_actual > 0 && <span className="secundario">Ronda {t.ronda_actual}</span>}{" "}
+            {t.ronda_actual > 0 && (
+              <span className="secundario">
+                Ronda {t.ronda_actual}
+                {t.rondas_totales ? ` de ${t.rondas_totales}` : ""}
+              </span>
+            )}{" "}
             <span className="secundario">
               · {t.inscritos_confirmados} / {t.cupo_maximo} confirmados
             </span>
@@ -124,6 +131,19 @@ export default function DetalleTorneo() {
           {enCurso && t.formato === "por_puntos" && (
             <button
               type="button"
+              onClick={() =>
+                ejecutar(
+                  () => api.accion("torneos", t.id, "generar_pareos"),
+                  "Pareos armados para los que no tenían partida en esta ronda.",
+                )
+              }
+            >
+              Armar pareos faltantes
+            </button>
+          )}
+          {enCurso && t.formato === "por_puntos" && (
+            <button
+              type="button"
               className="peligro"
               onClick={() =>
                 ejecutar(
@@ -146,7 +166,7 @@ export default function DetalleTorneo() {
           <>
             <h2>Cuadro</h2>
             <EstadoCarga {...tabla} />
-            {tabla.datos && <Cuadro rondas={tabla.datos.rondas} />}
+            {tabla.datos && <Cuadro rondas={tabla.datos.rondas} unidad={t.marca?.unidad} />}
           </>
         )}
         {t.formato === "por_puntos" && (
@@ -164,9 +184,29 @@ export default function DetalleTorneo() {
             <h2>Ranking</h2>
             <EstadoCarga {...tabla} />
             {tabla.datos && <Ranking tabla={tabla.datos} ronda={ronda} setRonda={setRonda} />}
+            {enCurso && tabla.datos && tabla.datos.ronda === t.ronda_actual && (
+              <>
+                <h3>Marcas de la ronda {t.ronda_actual}</h3>
+                <CargaMarcas
+                  torneo={t}
+                  plegada
+                  competidores={tabla.datos.filas.map((f) => ({
+                    inscripcion: f.inscripcion,
+                    nombre: f.participante_nombre,
+                  }))}
+                  alCambiar={tabla.recargar}
+                />
+              </>
+            )}
           </>
         )}
       </div>
+      {t.marca && t.formato !== "por_marca" && enCurso && (
+        <div className="panel">
+          <h2>Marcas de los duelos · ronda {t.ronda_actual}</h2>
+          <DuelosPorMarcas torneo={t} alCambiar={recargarTodo} />
+        </div>
+      )}
       <div className="panel">
         <h2>Inscripciones</h2>
         <Inscripciones
@@ -183,44 +223,16 @@ export default function DetalleTorneo() {
 
 function Inscripciones({ torneo, inscripciones, ejecutar }) {
   const abiertas = torneo.estado === "inscripciones_abiertas";
-  const participantes = useDatos(
-    () => (abiertas ? api.listar("participantes") : Promise.resolve([])),
-    [abiertas],
-  );
-  const [nuevo, setNuevo] = useState("");
-
   const lista = inscripciones.datos;
-  const yaInscritos = new Set((lista || []).map((i) => i.participante));
 
   return (
     <>
       {abiertas && (
-        <form
-          className="fila-formulario"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (!nuevo) return;
-            ejecutar(
-              () => api.crear("inscripciones", { torneo: torneo.id, participante: Number(nuevo) }),
-              "Participante inscrito.",
-            );
-            setNuevo("");
-          }}
-        >
-          <select value={nuevo} onChange={(e) => setNuevo(e.target.value)}>
-            <option value="">— Inscribir a… —</option>
-            {(participantes.datos || [])
-              .filter((p) => p.activo && !yaInscritos.has(p.id))
-              .map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.nombre_completo} ({p.rut})
-                </option>
-              ))}
-          </select>
-          <button type="submit" className="primario">
-            Inscribir
-          </button>
-        </form>
+        <InscribirVarios
+          torneo={torneo}
+          yaInscritos={new Set((lista || []).map((i) => i.participante))}
+          alTerminar={inscripciones.recargar}
+        />
       )}
 
       <EstadoCarga {...inscripciones} />
@@ -302,7 +314,7 @@ function Inscripciones({ torneo, inscripciones, ejecutar }) {
 
 // --- Eliminación directa: cuadro por rondas ------------------------------------
 
-function Cuadro({ rondas }) {
+function Cuadro({ rondas, unidad }) {
   if (!rondas || rondas.length === 0) {
     return <p className="vacio">Las partidas se crean al iniciar el torneo.</p>;
   }
@@ -312,7 +324,7 @@ function Cuadro({ rondas }) {
         <div key={ronda.ronda} className="cuadro-ronda">
           <h3>Ronda {ronda.ronda}</h3>
           {ronda.partidas.map((partida) => (
-            <TarjetaPartida key={partida.id} partida={partida} />
+            <TarjetaPartida key={partida.id} partida={partida} unidad={unidad} />
           ))}
         </div>
       ))}
@@ -320,15 +332,22 @@ function Cuadro({ rondas }) {
   );
 }
 
-function TarjetaPartida({ partida }) {
+function TarjetaPartida({ partida, unidad }) {
   const ganador = partida.ganador_nombre;
+  // En las disciplinas por marcas se ve la marca de cada uno
+  const marca = (lado) =>
+    partida.marcas?.[lado].resultado ? (
+      <span className="marca-chica"> {conUnidad(partida.marcas[lado].resultado, unidad)}</span>
+    ) : null;
   return (
     <div className={`tarjeta-cuadro estado-${partida.estado}`}>
       <div className={ganador && ganador === partida.jugador_a_nombre ? "ganador" : ""}>
         {partida.jugador_a_nombre}
+        {marca("a")}
       </div>
       <div className={ganador && ganador === partida.jugador_b_nombre ? "ganador" : ""}>
         {partida.es_bye ? <em>Pase libre</em> : partida.jugador_b_nombre}
+        {marca("b")}
       </div>
       <small>
         {etiqueta(ESTADOS_PARTIDA, partida.estado)}
@@ -420,6 +439,10 @@ function PareosPorPuntos({ torneo, inscripciones, alCambiar }) {
   return (
     <>
       <h3>Pareos de la ronda {torneo.ronda_actual}</h3>
+      <p className="secundario">
+        La API arma los pareos sola al iniciar y al cerrar cada ronda (sistema suizo, sin revanchas). Aquí puedes
+        agregar uno a mano si hace falta.
+      </p>
       <form className="fila-formulario" onSubmit={crear}>
         {selector(jugadorA, setJugadorA, "jugador_a")}
         <span>vs</span>
@@ -452,7 +475,8 @@ function PareosPorPuntos({ torneo, inscripciones, alCambiar }) {
 // --- Por marca: ranking de la ronda ------------------------------------------
 
 function Ranking({ tabla, ronda, setRonda }) {
-  const cantidad = tabla.formato_marca === "mo3" ? 3 : 5;
+  const cantidad = tabla.marca?.intentos || 0;
+  const unidad = tabla.marca?.unidad;
   const rondaMostrada = tabla.ronda || 0;
 
   if (!rondaMostrada) return <p className="vacio">El ranking aparece al iniciar el torneo.</p>;
@@ -472,7 +496,10 @@ function Ranking({ tabla, ronda, setRonda }) {
           ))}
         </select>
       </label>
-      <span className="secundario"> · Clasifican {tabla.clasifican_por_ronda}</span>
+      <span className="secundario">
+        {" "}
+        · Clasifican {tabla.clasifican_por_ronda} · {tabla.marca?.descripcion}
+      </span>
       <table className="tabla tabla-compacta">
         <thead>
           <tr>
@@ -482,7 +509,7 @@ function Ranking({ tabla, ronda, setRonda }) {
               <th key={n}>{n}</th>
             ))}
             <th>Mejor</th>
-            <th>Promedio</th>
+            <th>Marca</th>
           </tr>
         </thead>
         <tbody>
@@ -498,9 +525,9 @@ function Ranking({ tabla, ronda, setRonda }) {
                     {porNumero[n] || "·"}
                   </td>
                 ))}
-                <td className="tiempo">{fila.mejor || "—"}</td>
+                <td className="tiempo">{conUnidad(fila.mejor, unidad) || "—"}</td>
                 <td className="tiempo">
-                  <strong>{fila.promedio || "—"}</strong>
+                  <strong>{conUnidad(fila.resultado, unidad) || "—"}</strong>
                 </td>
               </tr>
             );
@@ -509,4 +536,165 @@ function Ranking({ tabla, ronda, setRonda }) {
       </table>
     </>
   );
+}
+
+// --- Duelos de una disciplina por marcas (eliminación o por puntos) -----------
+
+function DuelosPorMarcas({ torneo, alCambiar }) {
+  const partidas = useDatos(
+    () => api.listar("partidas", { torneo: torneo.id, ronda: torneo.ronda_actual }),
+    [torneo.id, torneo.ronda_actual],
+  );
+  const [abierta, setAbierta] = useState(null); // id de la partida que se está cargando
+
+  const duelos = (partidas.datos || []).filter((p) => !p.es_bye);
+  const unidad = torneo.marca.unidad;
+
+  return (
+    <>
+      <p className="secundario">
+        Cada duelo lo gana la mejor marca: al completar los intentos de los dos, la API registra el
+        resultado. Si empatan en todo, el juez decide en Partidas o en la app.
+      </p>
+      <EstadoCarga {...partidas} />
+      {partidas.datos && duelos.length === 0 && <p className="vacio">No hay duelos en esta ronda.</p>}
+      <ul className="lista-duelos">
+        {duelos.map((p) => {
+          const listo = p.estado === "en_juego" || p.estado === "finalizada";
+          return (
+            <li key={p.id}>
+              <div className="duelo-resumen">
+                <span>
+                  {p.jugador_a_nombre} <strong>{conUnidad(p.marcas?.a.resultado, unidad) || "·"}</strong>{" "}
+                  <span className="versus">vs</span> {p.jugador_b_nombre}{" "}
+                  <strong>{conUnidad(p.marcas?.b.resultado, unidad) || "·"}</strong>
+                </span>
+                <Etiqueta valor={p.estado} pares={ESTADOS_PARTIDA} />
+                {p.ganador_nombre && <span className="secundario">Gana {p.ganador_nombre}</span>}
+                {listo ? (
+                  <button type="button" onClick={() => setAbierta(abierta === p.id ? null : p.id)}>
+                    {abierta === p.id ? "Cerrar" : "Marcas"}
+                  </button>
+                ) : (
+                  <span className="secundario">Ponla en juego (Partidas o la app) para cargar marcas.</span>
+                )}
+              </div>
+              {abierta === p.id && (
+                <CargaMarcas
+                  torneo={torneo}
+                  partida={p}
+                  competidores={[
+                    { inscripcion: p.jugador_a, nombre: p.jugador_a_nombre },
+                    { inscripcion: p.jugador_b, nombre: p.jugador_b_nombre },
+                  ]}
+                  alCambiar={() => {
+                    partidas.recargar();
+                    alCambiar();
+                  }}
+                />
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </>
+  );
+}
+
+// --- Inscribir a varios jugadores de una vez -----------------------------------
+
+/**
+ * Lista de jugadores activos con casillas y buscador: se marcan varios y se
+ * inscriben con una sola petición (POST /torneos/{id}/inscribir/). La API
+ * responde qué pasó con cada uno (por ejemplo, si se llenó el cupo).
+ */
+function InscribirVarios({ torneo, yaInscritos, alTerminar }) {
+  const jugadores = useDatos(() => api.listar("participantes", { rol: "jugador", activo: true }), []);
+  const [buscar, setBuscar] = useState("");
+  const [elegidos, setElegidos] = useState(new Set());
+  const [confirmar, setConfirmar] = useState(true);
+  const [resultado, setResultado] = useState(null);
+  const [enviando, setEnviando] = useState(false);
+
+  const texto = sinTildes(buscar);
+  const disponibles = (jugadores.datos || []).filter(
+    (p) => !yaInscritos.has(p.id) && (!texto || sinTildes(`${p.nombre_completo} ${p.alias} ${p.rut}`).includes(texto)),
+  );
+
+  function alternar(id) {
+    setElegidos((previos) => {
+      const nuevos = new Set(previos);
+      if (nuevos.has(id)) nuevos.delete(id);
+      else nuevos.add(id);
+      return nuevos;
+    });
+  }
+
+  async function inscribir() {
+    setEnviando(true);
+    setResultado(null);
+    try {
+      const respuesta = await api.accion("torneos", torneo.id, "inscribir", {
+        participantes: [...elegidos],
+        confirmar,
+      });
+      const nombres = Object.fromEntries((jugadores.datos || []).map((p) => [p.id, p.nombre_completo]));
+      const fallidos = respuesta.detalle.filter((fila) => !fila.ok);
+      setResultado({
+        tipo: fallidos.length ? "error" : "ok",
+        texto:
+          `${respuesta.inscritos} inscrito(s).` +
+          fallidos.map((fila) => ` ${nombres[fila.participante] || fila.participante}: ${fila.detalle}`).join(""),
+      });
+      setElegidos(new Set());
+      alTerminar();
+    } catch (e) {
+      setResultado({ tipo: "error", texto: e.detalle });
+    } finally {
+      setEnviando(false);
+    }
+  }
+
+  return (
+    <div className="inscribir-varios">
+      <div className="fila-formulario">
+        <input
+          type="search"
+          placeholder="Buscar jugador por nombre, alias o RUT…"
+          value={buscar}
+          onChange={(e) => setBuscar(e.target.value)}
+        />
+        <button type="button" onClick={() => setElegidos(new Set(disponibles.map((p) => p.id)))}>
+          Marcar los {disponibles.length}
+        </button>
+        <label className="filtro">
+          <input type="checkbox" checked={confirmar} onChange={(e) => setConfirmar(e.target.checked)} /> Dejar
+          confirmados
+        </label>
+        <button type="button" className="primario" disabled={enviando || elegidos.size === 0} onClick={inscribir}>
+          {enviando ? "Inscribiendo…" : `Inscribir ${elegidos.size}`}
+        </button>
+      </div>
+      <Aviso aviso={resultado} alCerrar={() => setResultado(null)} />
+      <EstadoCarga {...jugadores} />
+      <div className="lista-elegible">
+        {disponibles.map((p) => (
+          <label key={p.id} className={elegidos.has(p.id) ? "elegido" : ""}>
+            <input type="checkbox" checked={elegidos.has(p.id)} onChange={() => alternar(p.id)} />
+            {p.nombre_completo}
+            {p.alias && <span className="secundario"> ({p.alias})</span>}
+          </label>
+        ))}
+        {jugadores.datos && disponibles.length === 0 && <p className="vacio">No quedan jugadores por inscribir.</p>}
+      </div>
+    </div>
+  );
+}
+
+/** "José Muñoz" -> "jose munoz" (para buscar sin fijarse en tildes ni mayúsculas). */
+function sinTildes(texto) {
+  return String(texto || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
 }

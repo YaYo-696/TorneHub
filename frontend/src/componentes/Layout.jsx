@@ -3,14 +3,30 @@ import { NavLink, Outlet } from "react-router-dom";
 import { api } from "../api.js";
 import BannerConexion from "./BannerConexion.jsx";
 
+// El menú está agrupado por momento: lo que se usa durante la jornada va primero
 const MENU = [
-  ["/eventos", "Eventos"],
-  ["/torneos", "Torneos"],
-  ["/partidas", "Partidas"],
-  ["/intentos", "Intentos del cubo"],
-  ["/participantes", "Participantes"],
-  ["/disciplinas", "Disciplinas"],
-  ["/espacios", "Espacios"],
+  {
+    grupo: "En vivo",
+    enlaces: [
+      ["/jornada", "Jornada"],
+      ["/partidas", "Partidas"],
+    ],
+  },
+  {
+    grupo: "Organizar",
+    enlaces: [
+      ["/torneos", "Torneos"],
+      ["/participantes", "Personas"],
+    ],
+  },
+  {
+    grupo: "Configuración",
+    enlaces: [
+      ["/eventos", "Eventos"],
+      ["/disciplinas", "Disciplinas"],
+      ["/espacios", "Mesas y espacios"],
+    ],
+  },
 ];
 
 /** Panel del organizador: navegación lateral + banner de conexión + la página. */
@@ -32,13 +48,18 @@ export default function Layout() {
           <span className="marca-sede">Campus · INACAP Puerto Montt</span>
         </div>
         <nav>
-          {MENU.map(([ruta, texto]) => (
-            <NavLink key={ruta} to={ruta} className={({ isActive }) => (isActive ? "activo" : "")}>
-              {texto}
-            </NavLink>
+          {MENU.map(({ grupo, enlaces }) => (
+            <div key={grupo} className="menu-grupo">
+              <span className="menu-grupo-titulo">{grupo}</span>
+              {enlaces.map(([ruta, texto]) => (
+                <NavLink key={ruta} to={ruta} className={({ isActive }) => (isActive ? "activo" : "")}>
+                  {texto}
+                </NavLink>
+              ))}
+            </div>
           ))}
         </nav>
-        <p className="menu-nota">El tablero público se abre desde Eventos.</p>
+        <p className="menu-nota">El tablero del hall se abre desde Jornada.</p>
       </aside>
       <main className="contenido">
         <BannerConexion />

@@ -25,3 +25,7 @@ web-build/
 Thumbs.db
 *.log
 logs/
+
+# --- Archivos de trabajo que no se entregan ---
+Claude outputs/
+libs.tgz

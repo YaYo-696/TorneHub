@@ -39,10 +39,14 @@ class BaseAPITest(APITestCase):
             tipo_competencia=Disciplina.TipoCompetencia.ENFRENTAMIENTO,
             permite_empate=True,
         )
+        # Tiempos con 2 decimales (1234 = 12.34 s), gana el menor, penaliza +2.00
         self.cubo = Disciplina.objects.create(
             nombre="Cubo 3x3",
             tipo_competencia=Disciplina.TipoCompetencia.MARCA,
-            formato_marca=Disciplina.FormatoMarca.AO5,
+            gana_menor=True,
+            unidad="s",
+            decimales=2,
+            penalizacion=200,
         )
         self.mesa1 = self.crear_espacio("Mesa 1")
         self.mesa2 = self.crear_espacio("Mesa 2")
@@ -51,31 +55,39 @@ class BaseAPITest(APITestCase):
     # --- Atajos -----------------------------------------------------------
 
     def crear_espacio(self, nombre):
-        espacio = Espacio.objects.create(nombre=nombre, ubicacion="Hall", tipo=Espacio.Tipo.MESA)
-        espacio.disciplinas.add(self.ajedrez)
+        espacio = Espacio.objects.create(nombre=nombre, ubicacion="Hall", tipo="Mesa")
+        espacio.disciplinas.add(self.ajedrez, self.cubo)
         return espacio
 
-    def crear_participante(self, nombre):
+    def crear_participante(self, nombre, rol=Participante.Rol.JUGADOR):
         self.contador += 1
         cuerpo = str(20_000_000 + self.contador)
         return Participante.objects.create(
             nombre_completo=nombre,
             rut=f"{cuerpo}-{calcular_dv(cuerpo)}",
             correo=f"persona{self.contador}@test.cl",
+            rol=rol,
         )
 
     def crear_torneo(self, nombre, formato=Torneo.Formato.ELIMINACION_DIRECTA,
                      disciplina=None, cupo=16, clasifican=None,
-                     estado=Torneo.Estado.INSCRIPCIONES_ABIERTAS, ronda=0):
+                     estado=Torneo.Estado.INSCRIPCIONES_ABIERTAS, ronda=0,
+                     intentos=None, mejores=0, peores=0):
+        disciplina = disciplina or self.ajedrez
+        if disciplina.es_marca and intentos is None:
+            intentos, mejores, peores = 5, 1, 1  # promedio de 5 sin el mejor y el peor
         return Torneo.objects.create(
             evento=self.evento,
-            disciplina=disciplina or self.ajedrez,
+            disciplina=disciplina,
             nombre=nombre,
             formato=formato,
             cupo_maximo=cupo,
             clasifican_por_ronda=clasifican,
             estado=estado,
             ronda_actual=ronda,
+            intentos=intentos,
+            descartar_mejores=mejores,
+            descartar_peores=peores,
         )
 
     def inscribir(self, torneo, participante, estado=Inscripcion.Estado.CONFIRMADA):
@@ -83,6 +95,30 @@ class BaseAPITest(APITestCase):
 
     def inscribir_nuevos(self, torneo, *nombres):
         return [self.inscribir(torneo, self.crear_participante(n)) for n in nombres]
+
+    def poner_en_juego(self, partida, espacio):
+        respuesta = self.client.patch(
+            f"/api/partidas/{partida.pk}/",
+            {"espacio": espacio.pk, "estado": "en_juego"},
+            format="json",
+        )
+        self.assertEqual(respuesta.status_code, status.HTTP_200_OK, respuesta.data)
+
+    def intento(self, inscripcion, numero, valor, partida=None, **extra):
+        """Registra un intento por la API. valor None = intento nulo."""
+        datos = {"inscripcion": inscripcion.pk, "numero": numero, "registrado_por": "Juez", **extra}
+        if partida is not None:
+            datos["partida"] = partida.pk
+        if valor is None:
+            datos["nulo"] = True
+        else:
+            datos["valor"] = valor
+        return self.client.post("/api/intentos/", datos, format="json")
+
+    def cargar(self, inscripcion, valores, partida=None):
+        for numero, valor in enumerate(valores, start=1):
+            respuesta = self.intento(inscripcion, numero, valor, partida)
+            self.assertEqual(respuesta.status_code, status.HTTP_201_CREATED, respuesta.data)
 
     def jugar(self, partida, espacio, ganador):
         """La partida pasa a en_juego en un espacio y se registra su resultado (por la API)."""
@@ -346,21 +382,7 @@ class FlujoEliminacionTest(BaseAPITest):
 
 
 class FlujoMarcaTest(BaseAPITest):
-    def cargar(self, inscripcion, tiempos):
-        """tiempos: lista de 5 valores en centésimas; None = DNF."""
-        for numero, tiempo in enumerate(tiempos, start=1):
-            datos = {
-                "inscripcion": inscripcion.pk,
-                "numero": numero,
-                "registrado_por": "Juez",
-                "penalizacion": "dnf" if tiempo is None else "ninguna",
-            }
-            if tiempo is not None:
-                datos["tiempo_cs"] = tiempo
-            respuesta = self.client.post("/api/intentos/", datos, format="json")
-            self.assertEqual(respuesta.status_code, status.HTTP_201_CREATED, respuesta.data)
-
-    def test_ronda_ao5_completa(self):
+    def test_ronda_completa_con_descartes(self):
         torneo = self.crear_torneo(
             "Cubo 3x3", formato=Torneo.Formato.POR_MARCA, disciplina=self.cubo, clasifican=2
         )
@@ -373,16 +395,13 @@ class FlujoMarcaTest(BaseAPITest):
         respuesta = self.client.post(f"/api/torneos/{torneo.pk}/siguiente_ronda/")
         self.assertEqual(respuesta.status_code, status.HTTP_400_BAD_REQUEST)
 
-        self.cargar(lento, [1000, 1100, 1200, 1300, 1400])   # Ao5 = 12.00
-        self.cargar(rapido, [900, None, 1000, 1100, 1200])   # Ao5 = 11.00
-        self.cargar(con_dnf, [None, None, 800, 800, 800])    # Ao5 = DNF
+        # 5 intentos, sin el mejor ni el peor
+        self.cargar(lento, [1000, 1100, 1200, 1300, 1400])   # 12.00
+        self.cargar(rapido, [900, None, 1000, 1100, 1200])   # 11.00 (el nulo es el peor)
+        self.cargar(con_dnf, [None, None, 800, 800, 800])    # 2 nulos: marca nula
 
-        # Un sexto intento no existe en Ao5
-        respuesta = self.client.post(
-            "/api/intentos/",
-            {"inscripcion": rapido.pk, "numero": 6, "tiempo_cs": 999, "registrado_por": "Juez"},
-            format="json",
-        )
+        # El torneo define 5 intentos: no hay un sexto
+        respuesta = self.intento(rapido, 6, 999)
         self.assertEqual(respuesta.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn("numero", respuesta.data)
 
@@ -390,7 +409,8 @@ class FlujoMarcaTest(BaseAPITest):
         self.assertEqual(respuesta.status_code, status.HTTP_200_OK)
         filas = respuesta.data["filas"]
         self.assertEqual([f["inscripcion"] for f in filas], [rapido.pk, lento.pk, con_dnf.pk])
-        self.assertEqual([f["promedio"] for f in filas], ["11.00", "12.00", "DNF"])
+        self.assertEqual([f["resultado"] for f in filas], ["11.00", "12.00", "Nulo"])
+        self.assertEqual(respuesta.data["marca"]["intentos"], 5)
 
         # Pasan los 2 mejores
         respuesta = self.client.post(f"/api/torneos/{torneo.pk}/siguiente_ronda/")
@@ -402,16 +422,12 @@ class FlujoMarcaTest(BaseAPITest):
         self.assertEqual(rapido.ronda_alcanzada, 2)
 
         # El eliminado ya no puede cargar intentos en la ronda 2
-        respuesta = self.client.post(
-            "/api/intentos/",
-            {"inscripcion": con_dnf.pk, "numero": 1, "tiempo_cs": 900, "registrado_por": "Juez"},
-            format="json",
-        )
+        respuesta = self.intento(con_dnf, 1, 900)
         self.assertEqual(respuesta.status_code, status.HTTP_400_BAD_REQUEST)
 
         # Ronda 2 = final (corren 2 y clasifican 2): al completarla, se cierra
-        self.cargar(lento, [1000, 1000, 1000, 1000, 1000])   # Ao5 = 10.00
-        self.cargar(rapido, [1100, 1100, 1100, 1100, 1100])  # Ao5 = 11.00
+        self.cargar(lento, [1000, 1000, 1000, 1000, 1000])   # 10.00
+        self.cargar(rapido, [1100, 1100, 1100, 1100, 1100])  # 11.00
         respuesta = self.client.post(f"/api/torneos/{torneo.pk}/siguiente_ronda/")
         self.assertEqual(respuesta.status_code, status.HTTP_200_OK, respuesta.data)
         self.assertEqual(respuesta.data["estado"], "finalizado")
@@ -437,18 +453,207 @@ class FlujoMarcaTest(BaseAPITest):
         self.assertEqual(respuesta.data["campeon"], "Dos")
 
 
+class ConfiguracionTest(BaseAPITest):
+    """Nada viene fijo: cada disciplina y cada torneo definen sus marcas."""
+
+    def test_disciplina_por_marcas_sin_listas_fijas(self):
+        respuesta = self.client.post(
+            "/api/disciplinas/",
+            {"nombre": "Lanzamiento de dardos", "tipo_competencia": "marca",
+             "gana_menor": False, "unidad": "pts"},
+            format="json",
+        )
+        self.assertEqual(respuesta.status_code, status.HTTP_201_CREATED, respuesta.data)
+        self.assertEqual(respuesta.data["decimales"], 0)
+        self.assertEqual(respuesta.data["penalizacion"], 0)
+
+    def test_disciplina_reglas_de_campos(self):
+        respuesta = self.client.post(
+            "/api/disciplinas/",
+            {"nombre": "Natación", "tipo_competencia": "marca", "decimales": 4},
+            format="json",
+        )
+        self.assertEqual(respuesta.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("decimales", respuesta.data)
+
+        respuesta = self.client.post(
+            "/api/disciplinas/",
+            {"nombre": "Damas", "tipo_competencia": "enfrentamiento", "unidad": "s"},
+            format="json",
+        )
+        self.assertEqual(respuesta.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("unidad", respuesta.data)
+
+    def test_no_se_cambia_la_escala_con_torneos(self):
+        self.crear_torneo("Cubo", disciplina=self.cubo)
+        respuesta = self.client.patch(
+            f"/api/disciplinas/{self.cubo.pk}/", {"decimales": 3}, format="json"
+        )
+        self.assertEqual(respuesta.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("decimales", respuesta.data)
+
+    def test_torneo_define_sus_intentos(self):
+        base = {"evento": self.evento.pk, "disciplina": self.cubo.pk, "nombre": "Cubo",
+                "formato": "eliminacion_directa", "cupo_maximo": 4}
+
+        respuesta = self.client.post("/api/torneos/", base, format="json")
+        self.assertEqual(respuesta.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("intentos", respuesta.data)
+
+        respuesta = self.client.post(
+            "/api/torneos/", {**base, "intentos": 3, "descartar_mejores": 1, "descartar_peores": 2},
+            format="json",
+        )
+        self.assertEqual(respuesta.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("descartar_peores", respuesta.data)
+
+        # Duelos 1 vs 1 por marcas: eliminación con una disciplina por marcas
+        respuesta = self.client.post("/api/torneos/", {**base, "intentos": 3}, format="json")
+        self.assertEqual(respuesta.status_code, status.HTTP_201_CREATED, respuesta.data)
+        self.assertEqual(respuesta.data["marca"]["descripcion"], "Promedio de 3 intentos. Gana la marca menor.")
+
+    def test_torneo_por_resultado_no_lleva_intentos(self):
+        respuesta = self.client.post(
+            "/api/torneos/",
+            {"evento": self.evento.pk, "disciplina": self.ajedrez.pk, "nombre": "Ajedrez",
+             "formato": "por_puntos", "cupo_maximo": 8, "intentos": 3},
+            format="json",
+        )
+        self.assertEqual(respuesta.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("intentos", respuesta.data)
+
+    def test_una_partida_por_ronda(self):
+        torneo = self.crear_torneo("Ajedrez", formato=Torneo.Formato.POR_PUNTOS,
+                                   estado=Torneo.Estado.EN_CURSO, ronda=1)
+        a, b, c = self.inscribir_nuevos(torneo, "A", "B", "C")
+        Partida.objects.create(torneo=torneo, ronda=1, jugador_a=a, jugador_b=b)
+        respuesta = self.client.post(
+            "/api/partidas/", {"torneo": torneo.pk, "jugador_a": c.pk, "jugador_b": a.pk},
+            format="json",
+        )
+        self.assertEqual(respuesta.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("jugador_b", respuesta.data)
+
+
+class DueloPorMarcasTest(BaseAPITest):
+    """Eliminación con una disciplina por marcas: la partida la decide la API."""
+
+    def preparar(self):
+        torneo = self.crear_torneo("Duelos de cubo", disciplina=self.cubo, intentos=3)
+        a, b = self.inscribir_nuevos(torneo, "Ana", "Beto")
+        respuesta = self.client.post(f"/api/torneos/{torneo.pk}/iniciar/")
+        self.assertEqual(respuesta.status_code, status.HTTP_200_OK, respuesta.data)
+        (partida,) = torneo.partidas.all()
+        return torneo, partida, a, b
+
+    def test_la_marca_decide_el_duelo(self):
+        torneo, partida, a, b = self.preparar()
+
+        # Antes de ponerla en juego no se registran intentos
+        respuesta = self.intento(a, 1, 1000, partida)
+        self.assertEqual(respuesta.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("partida", respuesta.data)
+
+        self.poner_en_juego(partida, self.mesa1)
+        self.cargar(a, [1000, 1100, 1200], partida)          # 11.00
+        self.cargar(b, [900, 1000], partida)
+
+        # Falta un intento de Beto: sigue en juego y no se puede poner el resultado a mano
+        partida.refresh_from_db()
+        self.assertEqual(partida.estado, Partida.Estado.EN_JUEGO)
+        respuesta = self.client.post(
+            "/api/resultados/",
+            {"partida": partida.pk, "ganador": a.pk, "registrado_por": "Juez"},
+            format="json",
+        )
+        self.assertEqual(respuesta.status_code, status.HTTP_400_BAD_REQUEST)
+
+        # Con penalización (+2.00): 9.00, 10.00, 12.00 = 10.33 -> gana Beto
+        respuesta = self.intento(b, 3, 1000, partida, penalizado=True)
+        self.assertEqual(respuesta.status_code, status.HTTP_201_CREATED, respuesta.data)
+        self.assertEqual(respuesta.data["texto"], "12.00+")
+
+        respuesta = self.client.get(f"/api/partidas/{partida.pk}/")
+        self.assertEqual(respuesta.data["estado"], "finalizada")
+        self.assertEqual(respuesta.data["ganador_nombre"], "Beto")
+        self.assertEqual(respuesta.data["marcas"]["a"]["resultado"], "11.00")
+        self.assertEqual(respuesta.data["marcas"]["b"]["resultado"], "10.33")
+
+        # Se corrige un intento de Beto: queda nulo y su marca es nula -> gana Ana
+        intento = partida.intentos.get(inscripcion=b, numero=1)
+        respuesta = self.client.patch(f"/api/intentos/{intento.pk}/", {"nulo": True}, format="json")
+        self.assertEqual(respuesta.status_code, status.HTTP_200_OK, respuesta.data)
+        partida.refresh_from_db()
+        self.assertEqual(partida.resultado.ganador, a)
+
+        # Se borra un intento: la partida vuelve a en juego y pierde su resultado
+        respuesta = self.client.delete(f"/api/intentos/{intento.pk}/")
+        self.assertEqual(respuesta.status_code, status.HTTP_204_NO_CONTENT)
+        partida.refresh_from_db()
+        self.assertEqual(partida.estado, Partida.Estado.EN_JUEGO)
+        self.assertFalse(ResultadoPartida.objects.filter(partida=partida).exists())
+
+        # Se vuelve a cargar y el torneo cierra con la final
+        self.cargar(b, [900], partida)
+        respuesta = self.client.post(f"/api/torneos/{torneo.pk}/siguiente_ronda/")
+        self.assertEqual(respuesta.status_code, status.HTTP_200_OK, respuesta.data)
+        self.assertEqual(respuesta.data["campeon"], "Beto")
+
+    def test_empate_de_marcas_lo_decide_el_juez(self):
+        torneo, partida, a, b = self.preparar()
+        self.poner_en_juego(partida, self.mesa1)
+        self.cargar(a, [1000, 1100, 1200], partida)
+        self.cargar(b, [1200, 1100, 1000], partida)  # mismo promedio y mismo mejor intento
+
+        partida.refresh_from_db()
+        self.assertEqual(partida.estado, Partida.Estado.EN_JUEGO)
+
+        datos = {"partida": partida.pk, "registrado_por": "Juez", "observaciones": "Desempate"}
+        respuesta = self.client.post("/api/resultados/", datos, format="json")
+        self.assertEqual(respuesta.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("ganador", respuesta.data)
+
+        respuesta = self.client.post("/api/resultados/", {**datos, "ganador": a.pk}, format="json")
+        self.assertEqual(respuesta.status_code, status.HTTP_201_CREATED, respuesta.data)
+        partida.refresh_from_db()
+        self.assertEqual(partida.estado, Partida.Estado.FINALIZADA)
+
+    def test_gana_el_mayor_y_sin_penalizacion(self):
+        dardos = Disciplina.objects.create(
+            nombre="Dardos", tipo_competencia=Disciplina.TipoCompetencia.MARCA,
+            gana_menor=False, unidad="pts",
+        )
+        self.mesa1.disciplinas.add(dardos)
+        torneo = self.crear_torneo("Dardos", disciplina=dardos, intentos=3, peores=2)  # mejor de 3
+        a, b = self.inscribir_nuevos(torneo, "Ana", "Beto")
+        self.client.post(f"/api/torneos/{torneo.pk}/iniciar/")
+        (partida,) = torneo.partidas.all()
+        self.poner_en_juego(partida, self.mesa1)
+
+        respuesta = self.intento(a, 1, 40, partida, penalizado=True)
+        self.assertEqual(respuesta.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("penalizado", respuesta.data)
+
+        self.cargar(a, [40, 60, 20], partida)  # mejor: 60
+        self.cargar(b, [55, 50, 58], partida)  # mejor: 58
+        partida.refresh_from_db()
+        self.assertEqual(partida.resultado.ganador, a)
+
+
 class FinalizarPorPuntosTest(BaseAPITest):
     def test_finalizar_exige_ronda_terminada_y_da_campeon(self):
         torneo = self.crear_torneo("Ajedrez liga", formato=Torneo.Formato.POR_PUNTOS)
         a, b = self.inscribir_nuevos(torneo, "Ana", "Beto")
-        self.client.post(f"/api/torneos/{torneo.pk}/iniciar/")
+        respuesta = self.client.post(f"/api/torneos/{torneo.pk}/iniciar/")
+        self.assertEqual(len(respuesta.data["partidas_creadas"]), 1)
 
+        # iniciar armó el pareo solo: ya no se puede crear otro para los mismos
         respuesta = self.client.post(
             "/api/partidas/", {"torneo": torneo.pk, "jugador_a": a.pk, "jugador_b": b.pk},
             format="json",
         )
-        self.assertEqual(respuesta.status_code, status.HTTP_201_CREATED, respuesta.data)
-        partida = Partida.objects.get(pk=respuesta.data["id"])
+        self.assertEqual(respuesta.status_code, status.HTTP_400_BAD_REQUEST)
+        (partida,) = torneo.partidas.all()
 
         # Con una partida sin terminar no se puede cerrar
         respuesta = self.client.post(f"/api/torneos/{torneo.pk}/finalizar/")
@@ -471,17 +676,19 @@ class FinalizarPorPuntosTest(BaseAPITest):
         self.assertEqual(respuesta.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn("detail", respuesta.data)
 
-    def test_siguiente_ronda_por_puntos_solo_avanza(self):
+    def test_siguiente_ronda_por_puntos_arma_la_siguiente(self):
         torneo = self.crear_torneo("Ajedrez liga", formato=Torneo.Formato.POR_PUNTOS)
         a, b = self.inscribir_nuevos(torneo, "Ana", "Beto")
         self.client.post(f"/api/torneos/{torneo.pk}/iniciar/")
-        partida = Partida.objects.create(torneo=torneo, ronda=1, jugador_a=a, jugador_b=b)
+        (partida,) = torneo.partidas.all()
         self.jugar(partida, self.mesa1, a)
 
         respuesta = self.client.post(f"/api/torneos/{torneo.pk}/siguiente_ronda/")
         self.assertEqual(respuesta.status_code, status.HTTP_200_OK, respuesta.data)
         self.assertEqual(respuesta.data["estado"], "en_curso")
         self.assertEqual(respuesta.data["ronda_actual"], 2)
+        # Solo hay dos jugadores: se vuelven a enfrentar en la ronda 2
+        self.assertEqual(torneo.partidas.filter(ronda=2).count(), 1)
 
 
 class TableroYAgendaTest(BaseAPITest):
@@ -506,3 +713,109 @@ class TableroYAgendaTest(BaseAPITest):
         self.assertEqual(respuesta.status_code, status.HTTP_200_OK)
         self.assertEqual(respuesta.data["llamado"]["espacio_nombre"], "Mesa 1")
         self.assertEqual(respuesta.data["llamado"]["rival_nombre"], "B")
+
+
+class RolesEIngresoTest(BaseAPITest):
+    """Roles de participante y control de ingreso del portero."""
+
+    def ingreso(self, persona):
+        return self.client.post(
+            f"/api/eventos/{self.evento.pk}/registrar_ingreso/",
+            {"participante": persona.pk},
+            format="json",
+        )
+
+    def test_por_rut_trae_el_rol(self):
+        juez = self.crear_participante("Jueza Rojas", rol=Participante.Rol.JUEZ)
+        respuesta = self.client.get("/api/participantes/por_rut/", {"rut": juez.rut})
+        self.assertEqual(respuesta.status_code, status.HTTP_200_OK)
+        self.assertEqual(respuesta.data["rol"], "juez")
+
+    def test_filtro_por_rol(self):
+        self.crear_participante("Jugador Uno")
+        self.crear_participante("Portero Uno", rol=Participante.Rol.PORTERO)
+        respuesta = self.client.get("/api/participantes/", {"rol": "portero"})
+        self.assertEqual(respuesta.status_code, status.HTTP_200_OK)
+        self.assertEqual([p["nombre_completo"] for p in respuesta.data], ["Portero Uno"])
+
+    def test_inscribir_a_un_juez_responde_400(self):
+        torneo = self.crear_torneo("Ajedrez rápido")
+        juez = self.crear_participante("Jueza Rojas", rol=Participante.Rol.JUEZ)
+        respuesta = self.client.post(
+            "/api/inscripciones/", {"torneo": torneo.pk, "participante": juez.pk}, format="json"
+        )
+        self.assertEqual(respuesta.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("participante", respuesta.data)
+
+    def test_jugador_inscrito_no_cambia_de_rol(self):
+        torneo = self.crear_torneo("Ajedrez rápido")
+        persona = self.crear_participante("Ana Pérez")
+        self.inscribir(torneo, persona)
+        respuesta = self.client.patch(
+            f"/api/participantes/{persona.pk}/", {"rol": "juez"}, format="json"
+        )
+        self.assertEqual(respuesta.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("rol", respuesta.data)
+
+    def test_asistencia_lista_solo_jugadores_del_evento(self):
+        torneo = self.crear_torneo("Ajedrez rápido")
+        ana = self.crear_participante("Ana Pérez")
+        beto = self.crear_participante("Beto Díaz")
+        self.inscribir(torneo, ana, estado=Inscripcion.Estado.PENDIENTE)
+        self.inscribir(torneo, beto, estado=Inscripcion.Estado.CANCELADA)
+        self.crear_participante("Jueza Rojas", rol=Participante.Rol.JUEZ)
+
+        respuesta = self.client.get(f"/api/eventos/{self.evento.pk}/asistencia/")
+        self.assertEqual(respuesta.status_code, status.HTTP_200_OK)
+        self.assertEqual([f["nombre_completo"] for f in respuesta.data], ["Ana Pérez"])
+        self.assertFalse(respuesta.data[0]["ingresado"])
+        self.assertEqual(len(respuesta.data[0]["torneos"]), 1)
+
+    def test_registrar_ingreso_confirma_todos_sus_torneos(self):
+        ajedrez = self.crear_torneo("Ajedrez rápido")
+        cubo = self.crear_torneo("Cubo", formato=Torneo.Formato.POR_MARCA,
+                                 disciplina=self.cubo, clasifican=4)
+        ana = self.crear_participante("Ana Pérez")
+        uno = self.inscribir(ajedrez, ana, estado=Inscripcion.Estado.PENDIENTE)
+        dos = self.inscribir(cubo, ana, estado=Inscripcion.Estado.PENDIENTE)
+
+        respuesta = self.ingreso(ana)
+        self.assertEqual(respuesta.status_code, status.HTTP_200_OK, respuesta.data)
+        self.assertTrue(all(fila["ok"] for fila in respuesta.data["torneos"]))
+        for inscripcion in (uno, dos):
+            inscripcion.refresh_from_db()
+            self.assertTrue(inscripcion.check_in)
+            self.assertEqual(inscripcion.estado, Inscripcion.Estado.CONFIRMADA)
+
+        # Un segundo ingreso de la misma persona se rechaza
+        respuesta = self.ingreso(ana)
+        self.assertEqual(respuesta.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("detail", respuesta.data)
+
+    def test_registrar_ingreso_respeta_el_cupo(self):
+        lleno = self.crear_torneo("Ajedrez con cupo 2", cupo=2)
+        libre = self.crear_torneo("Ajedrez libre")
+        self.inscribir_nuevos(lleno, "Uno", "Dos")
+        ana = self.crear_participante("Ana Pérez")
+        sin_cupo = self.inscribir(lleno, ana, estado=Inscripcion.Estado.PENDIENTE)
+        con_cupo = self.inscribir(libre, ana, estado=Inscripcion.Estado.PENDIENTE)
+
+        respuesta = self.ingreso(ana)
+        self.assertEqual(respuesta.status_code, status.HTTP_200_OK, respuesta.data)
+        por_torneo = {fila["torneo"]: fila["ok"] for fila in respuesta.data["torneos"]}
+        self.assertEqual(por_torneo, {lleno.pk: False, libre.pk: True})
+        sin_cupo.refresh_from_db()
+        con_cupo.refresh_from_db()
+        self.assertFalse(sin_cupo.check_in)
+        self.assertTrue(con_cupo.check_in)
+
+    def test_registrar_ingreso_sin_torneos_posibles_responde_400(self):
+        lleno = self.crear_torneo("Ajedrez con cupo 2", cupo=2)
+        self.inscribir_nuevos(lleno, "Uno", "Dos")
+        ana = self.crear_participante("Ana Pérez")
+        self.inscribir(lleno, ana, estado=Inscripcion.Estado.PENDIENTE)
+        self.assertEqual(self.ingreso(ana).status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_registrar_ingreso_de_un_portero_responde_400(self):
+        portero = self.crear_participante("Portero Uno", rol=Participante.Rol.PORTERO)
+        self.assertEqual(self.ingreso(portero).status_code, status.HTTP_400_BAD_REQUEST)

@@ -5,7 +5,11 @@ docs {
   - Antes de correrla: `python manage.py cargar_demo` (o `loaddata fixtures/datos.json`) y `runserver`.
   - Es repetible: cada carpeta crea sus propios datos, los encadena con `bru.setVar` y los borra al final.
     Nunca borra registros del fixture.
-  - `00_Casos_Clave`: los 11 casos con aserciones de la rúbrica, en orden.
+  - `00_Casos_Clave`: los casos con aserciones de la rúbrica, en orden (incluye el control de ingreso del portero).
   - `01` a `09`: CRUD completo de cada recurso (listar, detalle, crear, PUT, PATCH, eliminar).
-  - `10_Negocio`: acciones (iniciar, check_in, siguiente_ronda, finalizar, tabla, por_rut, agenda) y tablero.
+  - `10_Negocio`: acciones (iniciar con pareo automático, check_in, asistencia, registrar_ingreso, siguiente_ronda, finalizar, tabla,
+    por_rut, agenda), tablero y un duelo 1 vs 1 que la API decide con las marcas.
+  - `11_Jornada`: el flujo rediseñado: entrada a la app con RUT + PIN (token), panel del organizador, trabajo del juez,
+    despacho de partidas, inscripción masiva y anular un ingreso.
+  - Los torneos de prueba se crean en el evento 5 (despacho automático apagado) para no mover las mesas de la jornada en curso.
 }

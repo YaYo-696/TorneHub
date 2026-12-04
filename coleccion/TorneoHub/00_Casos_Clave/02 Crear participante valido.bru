@@ -15,6 +15,7 @@ body:json {
     "nombre_completo": "Participante de Prueba Bruno",
     "rut": "{{casoRut}}",
     "correo": "{{casoCorreo}}",
+    "rol": "jugador",
     "carrera": "Ingeniería en Informática"
   }
 }
@@ -42,5 +43,6 @@ tests {
   test("POST válido responde 201 y trae id", function () {
     expect(res.getStatus()).to.equal(201);
     expect(res.getBody()).to.have.property("id");
+    expect(res.getBody().rol).to.equal("jugador");
   });
 }

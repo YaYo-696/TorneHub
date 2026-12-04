@@ -31,7 +31,7 @@ class InscripcionEnLinea(admin.TabularInline):
 
 @admin.register(Evento)
 class EventoAdmin(admin.ModelAdmin):
-    list_display = ["nombre", "sede", "fecha_inicio", "fecha_fin", "estado"]
+    list_display = ["nombre", "sede", "fecha_inicio", "fecha_fin", "estado", "despacho_automatico"]
     list_filter = ["estado"]
     search_fields = ["nombre"]
     inlines = [TorneoEnLinea]
@@ -39,14 +39,15 @@ class EventoAdmin(admin.ModelAdmin):
 
 @admin.register(Disciplina)
 class DisciplinaAdmin(admin.ModelAdmin):
-    list_display = ["nombre", "tipo_competencia", "formato_marca", "permite_empate", "activa"]
+    list_display = ["nombre", "tipo_competencia", "gana_menor", "unidad", "decimales", "permite_empate", "activa"]
     list_filter = ["tipo_competencia", "activa"]
     search_fields = ["nombre"]
 
 
 @admin.register(Torneo)
 class TorneoAdmin(admin.ModelAdmin):
-    list_display = ["nombre", "evento", "disciplina", "formato", "estado", "ronda_actual", "cupo_maximo"]
+    list_display = ["nombre", "evento", "disciplina", "formato", "intentos", "estado", "ronda_actual",
+                    "rondas_totales", "cupo_maximo"]
     list_filter = ["estado", "formato", "disciplina", "evento"]
     search_fields = ["nombre"]
     inlines = [InscripcionEnLinea]
@@ -54,9 +55,11 @@ class TorneoAdmin(admin.ModelAdmin):
 
 @admin.register(Participante)
 class ParticipanteAdmin(admin.ModelAdmin):
-    list_display = ["nombre_completo", "rut", "correo", "carrera", "activo"]
-    list_filter = ["activo"]
+    list_display = ["nombre_completo", "rut", "rol", "correo", "carrera", "activo"]
+    list_filter = ["rol", "activo"]
     search_fields = ["nombre_completo", "rut", "correo"]
+    # El PIN se guarda con hash: se cambia desde la API o el front, no escribiendo el hash a mano
+    exclude = ["pin"]
 
 
 @admin.register(Inscripcion)
@@ -69,8 +72,8 @@ class InscripcionAdmin(admin.ModelAdmin):
 @admin.register(Espacio)
 class EspacioAdmin(admin.ModelAdmin):
     list_display = ["nombre", "ubicacion", "tipo", "activo"]
-    list_filter = ["tipo", "activo"]
-    search_fields = ["nombre"]
+    list_filter = ["activo"]
+    search_fields = ["nombre", "tipo"]
     filter_horizontal = ["disciplinas"]
 
 
@@ -89,5 +92,5 @@ class ResultadoPartidaAdmin(admin.ModelAdmin):
 
 @admin.register(Intento)
 class IntentoAdmin(admin.ModelAdmin):
-    list_display = ["inscripcion", "ronda", "numero", "tiempo_cs", "penalizacion", "registrado_por"]
-    list_filter = ["ronda", "penalizacion"]
+    list_display = ["inscripcion", "partida", "ronda", "numero", "valor", "penalizado", "nulo", "registrado_por"]
+    list_filter = ["ronda", "penalizado", "nulo"]

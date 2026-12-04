@@ -1,0 +1,27 @@
+meta {
+  name: 10 Ranking por marca
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{baseUrl}}/torneos/4/tabla/
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 200, trae la regla del torneo y cada fila su marca", function () {
+    expect(res.getStatus()).to.equal(200);
+    const tabla = res.getBody();
+    expect(tabla.marca.intentos).to.equal(5);
+    expect(tabla.filas).to.be.an("array").that.is.not.empty;
+    tabla.filas.forEach(function (fila) {
+      expect(fila).to.have.property("resultado");
+    });
+  });
+}
+
+docs {
+  El torneo 4 calcula la marca con 5 intentos sin el mejor ni el peor: lo define el torneo, no la disciplina.
+}

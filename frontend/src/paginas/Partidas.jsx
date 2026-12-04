@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { api } from "../api.js";
 import { Aviso, EstadoCarga } from "../componentes/Basicos.jsx";
-import { hora } from "../formato.js";
+import { conUnidad, hora } from "../formato.js";
 import { useDatos } from "../useDatos.js";
 import { ESTADOS_PARTIDA } from "../textos.js";
 
@@ -9,6 +10,8 @@ import { ESTADOS_PARTIDA } from "../textos.js";
  * Partidas de un evento en vista kanban por estado.
  * Desde aquí se asigna la mesa, se avanza el estado y, si hace falta,
  * se carga el resultado (lo normal es hacerlo desde la app del juez).
+ * En las disciplinas por marcas el resultado lo pone la API con las marcas:
+ * aquí solo se ven, y se decide a mano un empate de marcas.
  */
 export default function Partidas() {
   const eventos = useDatos(() => api.listar("eventos"), []);
@@ -37,7 +40,8 @@ export default function Partidas() {
 
   const torneosPorId = Object.fromEntries((torneos.datos || []).map((t) => [t.id, t]));
   const disciplinasPorId = Object.fromEntries((disciplinas.datos || []).map((d) => [d.id, d]));
-  const torneosEnfrentamiento = (torneos.datos || []).filter((t) => t.tipo_competencia === "enfrentamiento");
+  // Los torneos por marca son un ranking: no tienen partidas
+  const torneosConPartidas = (torneos.datos || []).filter((t) => t.formato !== "por_marca");
 
   async function ejecutar(partida, operacion, textoOk) {
     setAviso(null);
@@ -75,9 +79,33 @@ export default function Partidas() {
             torneos distintos: la API lo impide.
           </p>
         </div>
-        <button type="button" onClick={() => partidas.recargar()}>
-          Actualizar
-        </button>
+        <div className="botones-accion">
+          <button
+            type="button"
+            className="primario"
+            disabled={!eventoId}
+            onClick={async () => {
+              setAviso(null);
+              try {
+                const r = await api.accion("eventos", eventoId, "despachar");
+                setAviso({
+                  tipo: "ok",
+                  texto: r.llamadas.length
+                    ? `Se llamaron ${r.llamadas.length} partida(s) a sus mesas.`
+                    : `Nada que llamar ahora${r.en_espera[0] ? `: ${r.en_espera[0].motivo}` : "."}`,
+                });
+              } catch (e) {
+                setAviso({ tipo: "error", texto: e.detalle });
+              }
+              partidas.recargar();
+            }}
+          >
+            Llamar siguientes
+          </button>
+          <button type="button" onClick={() => partidas.recargar()}>
+            Actualizar
+          </button>
+        </div>
       </header>
 
       <div className="barra-filtros">
@@ -101,7 +129,7 @@ export default function Partidas() {
           Torneo:{" "}
           <select value={torneoId} onChange={(e) => setTorneoId(e.target.value)}>
             <option value="">Todos</option>
-            {torneosEnfrentamiento.map((torneo) => (
+            {torneosConPartidas.map((torneo) => (
               <option key={torneo.id} value={torneo.id}>
                 {torneo.nombre}
               </option>
@@ -133,6 +161,7 @@ export default function Partidas() {
                     <TarjetaKanban
                       key={partida.id}
                       partida={partida}
+                      unidad={torneo?.marca?.unidad}
                       admiteEmpate={Boolean(disciplina?.permite_empate && torneo?.formato === "por_puntos")}
                       espacios={espaciosValidos}
                       cambiar={cambiar}
@@ -149,8 +178,11 @@ export default function Partidas() {
   );
 }
 
-function TarjetaKanban({ partida: p, admiteEmpate, espacios, cambiar, registrarResultado }) {
+function TarjetaKanban({ partida: p, unidad, admiteEmpate, espacios, cambiar, registrarResultado }) {
   const finalizada = p.estado === "finalizada";
+  const porMarcas = p.tipo_competencia === "marca" && !p.es_bye;
+  // Los dos completaron y la partida sigue en juego: empataron en todo
+  const empateDeMarcas = porMarcas && p.estado === "en_juego" && p.marcas?.a.completo && p.marcas?.b.completo;
 
   return (
     <article className="tarjeta-kanban">
@@ -162,6 +194,13 @@ function TarjetaKanban({ partida: p, admiteEmpate, espacios, cambiar, registrarR
         <span className="versus">vs</span>
         {p.es_bye ? <em>Pase libre</em> : p.jugador_b_nombre}
       </p>
+      {porMarcas && (p.marcas.a.intentos.length > 0 || p.marcas.b.intentos.length > 0) && (
+        <p className="marcas-partida">
+          <span>{conUnidad(p.marcas.a.resultado, unidad) || `${p.marcas.a.intentos.length} intento(s)`}</span>
+          <span className="versus">·</span>
+          <span>{conUnidad(p.marcas.b.resultado, unidad) || `${p.marcas.b.intentos.length} intento(s)`}</span>
+        </p>
+      )}
 
       {!finalizada && (
         <label className="mesa">
@@ -196,7 +235,13 @@ function TarjetaKanban({ partida: p, admiteEmpate, espacios, cambiar, registrarR
             Empezar
           </button>
         )}
-        {p.estado === "en_juego" && (
+        {p.estado === "en_juego" && porMarcas && !empateDeMarcas && (
+          <Link className="boton" to={`/torneos/${p.torneo}`}>
+            Cargar marcas
+          </Link>
+        )}
+        {empateDeMarcas && <span className="secundario">Empate de marcas: ¿quién gana?</span>}
+        {p.estado === "en_juego" && (!porMarcas || empateDeMarcas) && (
           <>
             <button type="button" onClick={() => registrarResultado(p, p.jugador_a)}>
               Gana A
@@ -204,7 +249,7 @@ function TarjetaKanban({ partida: p, admiteEmpate, espacios, cambiar, registrarR
             <button type="button" onClick={() => registrarResultado(p, p.jugador_b)}>
               Gana B
             </button>
-            {admiteEmpate && (
+            {admiteEmpate && !porMarcas && (
               <button type="button" onClick={() => registrarResultado(p, null)}>
                 Empate
               </button>
