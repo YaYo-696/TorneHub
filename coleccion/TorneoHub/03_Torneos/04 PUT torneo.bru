@@ -1,0 +1,36 @@
+meta {
+  name: PUT torneo
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{baseUrl}}/torneos/{{torneoId}}/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "evento": 5,
+    "disciplina": 4,
+    "nombre": "Torneo de prueba Bruno (PUT)",
+    "formato": "por_puntos",
+    "cupo_maximo": 10,
+    "estado": "inscripciones_abiertas",
+    "clasifican_por_ronda": null,
+    "intentos": null,
+    "descartar_mejores": 0,
+    "descartar_peores": 0
+  }
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("abrió inscripciones", function () {
+    expect(res.getBody().estado).to.equal("inscripciones_abiertas");
+  });
+}

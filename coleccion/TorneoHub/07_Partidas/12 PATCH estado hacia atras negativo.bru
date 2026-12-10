@@ -1,0 +1,27 @@
+meta {
+  name: PATCH estado hacia atras (negativo)
+  type: http
+  seq: 12
+}
+
+patch {
+  url: {{baseUrl}}/partidas/{{partidaId}}/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "estado": "pendiente"
+  }
+}
+
+tests {
+  test("responde 400", function () {
+    expect(res.getStatus()).to.equal(400);
+  });
+
+  test("error en estado", function () {
+    expect(res.getBody()).to.have.property("estado");
+  });
+}

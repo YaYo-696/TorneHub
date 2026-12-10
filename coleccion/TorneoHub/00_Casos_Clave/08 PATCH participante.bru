@@ -1,0 +1,27 @@
+meta {
+  name: 08 PATCH participante
+  type: http
+  seq: 8
+}
+
+patch {
+  url: {{baseUrl}}/participantes/{{participanteId}}/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "alias": "Bruno"
+  }
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("el alias cambió", function () {
+    expect(res.getBody().alias).to.equal("Bruno");
+  });
+}

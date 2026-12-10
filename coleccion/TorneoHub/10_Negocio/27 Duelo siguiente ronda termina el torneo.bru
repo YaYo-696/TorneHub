@@ -1,0 +1,21 @@
+meta {
+  name: Duelo siguiente ronda termina el torneo
+  type: http
+  seq: 27
+}
+
+post {
+  url: {{baseUrl}}/torneos/{{dueTorneo}}/siguiente_ronda/
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("finalizado", function () {
+    expect(res.getBody().estado).to.equal("finalizado");
+  });
+}

@@ -1,0 +1,21 @@
+meta {
+  name: Buscar por nombre
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/participantes/?search=Rojas
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("encuentra a Camila Rojas", function () {
+    expect(res.getBody().some((p) => p.nombre_completo.includes("Rojas"))).to.equal(true);
+  });
+}

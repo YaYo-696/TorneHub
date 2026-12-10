@@ -1,0 +1,32 @@
+meta {
+  name: 05 Inscribir en torneo abierto
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/inscripciones/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "torneo": 5,
+    "participante": {{participanteId}}
+  }
+}
+
+script:post-response {
+  bru.setVar("inscripcionId", res.getBody().id);
+}
+
+tests {
+  test("responde 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+
+  test("queda pendiente", function () {
+    expect(res.getBody().estado).to.equal("pendiente");
+  });
+}

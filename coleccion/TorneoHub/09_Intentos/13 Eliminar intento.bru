@@ -1,0 +1,17 @@
+meta {
+  name: Eliminar intento
+  type: http
+  seq: 13
+}
+
+delete {
+  url: {{baseUrl}}/intentos/{{intentoId}}/
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 204", function () {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

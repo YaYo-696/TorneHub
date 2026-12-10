@@ -1,0 +1,17 @@
+meta {
+  name: Puntos finalizar con partida pendiente (negativo)
+  type: http
+  seq: 40
+}
+
+post {
+  url: {{baseUrl}}/torneos/{{ptsTorneo}}/finalizar/
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 400", function () {
+    expect(res.getStatus()).to.equal(400);
+  });
+}

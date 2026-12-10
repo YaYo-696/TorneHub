@@ -1,0 +1,17 @@
+meta {
+  name: RUT no registrado (negativo)
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/participantes/por_rut/?rut=9.999.999-3
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 404", function () {
+    expect(res.getStatus()).to.equal(404);
+  });
+}

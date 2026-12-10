@@ -1,0 +1,17 @@
+meta {
+  name: Limpieza borrar jugador
+  type: http
+  seq: 10
+}
+
+delete {
+  url: {{baseUrl}}/participantes/{{jugadorInsc}}/
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 204", function () {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

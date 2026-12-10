@@ -1,0 +1,35 @@
+meta {
+  name: PUT disciplina
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{baseUrl}}/disciplinas/{{disciplinaId}}/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "nombre": "Lanzamiento Bruno {{sufijo}} (PUT)",
+    "tipo_competencia": "marca",
+    "permite_empate": false,
+    "gana_menor": false,
+    "unidad": "cm",
+    "decimales": 0,
+    "penalizacion": 0,
+    "reglas": "Editada con PUT.",
+    "activa": true
+  }
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("cambió la unidad", function () {
+    expect(res.getBody().unidad).to.equal("cm");
+  });
+}

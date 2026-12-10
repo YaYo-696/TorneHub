@@ -1,0 +1,35 @@
+{% extends "web/base.html" %}
+{% load static %}
+{% block titulo %}Torneo{% endblock %}
+{% block contenido %}
+<p><a href="{% url 'web:crud' 'torneos' %}">← Torneos</a></p>
+<div class="encabezado">
+  <div>
+    <h1 id="t-nombre">Torneo</h1>
+    <div class="suave" id="t-detalle"></div>
+  </div>
+  <div class="acciones" id="t-acciones"></div>
+</div>
+<div id="t-campeon"></div>
+
+<section class="tarjeta">
+  <h2 style="margin-top:0">Inscripciones <span class="suave" id="i-resumen"></span></h2>
+  <form class="filtros" id="form-inscribir">
+    <div style="min-width:280px"><label for="i-participante">Jugador</label><select id="i-participante"></select></div>
+    <div style="min-width:110px"><label for="i-semilla">Semilla</label><input id="i-semilla" type="number" min="1"></div>
+    <div><button class="primario" type="submit">Inscribir</button></div>
+    <span class="error" id="i-error"></span>
+  </form>
+  <div class="tabla-envoltura"><table id="tabla-inscripciones"></table></div>
+</section>
+
+<section class="tarjeta">
+  <h2 style="margin-top:0" id="c-titulo">Competencia</h2>
+  <div id="competencia"></div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>const TORNEO_ID = {{ torneo_id }};</script>
+<script src="{% static 'web/partidas_ui.js' %}"></script>
+<script src="{% static 'web/torneo.js' %}"></script>
+{% endblock %}

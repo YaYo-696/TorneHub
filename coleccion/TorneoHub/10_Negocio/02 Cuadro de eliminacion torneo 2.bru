@@ -1,0 +1,21 @@
+meta {
+  name: Cuadro de eliminacion torneo 2
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/torneos/2/tabla/
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("trae las rondas", function () {
+    expect(res.getBody().rondas).to.be.an("array").that.is.not.empty;
+  });
+}

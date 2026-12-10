@@ -1,0 +1,22 @@
+meta {
+  name: Tablero del evento 4
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{baseUrl}}/tablero/?evento=4
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("trae todo lo del hall", function () {
+    const d = res.getBody();
+    ["en_juego", "llamados", "ultimos_resultados", "rankings"].forEach((k) => expect(d).to.have.property(k));
+  });
+}

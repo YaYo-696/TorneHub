@@ -11,8 +11,11 @@ get {
 }
 
 tests {
-  test("responde 200 con el evento creado", function () {
+  test("responde 200", function () {
     expect(res.getStatus()).to.equal(200);
+  });
+
+  test("es el creado", function () {
     expect(res.getBody().nombre).to.equal("Evento de prueba Bruno");
   });
 }

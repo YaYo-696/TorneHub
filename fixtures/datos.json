@@ -1,0 +1,2245 @@
+[
+  {
+    "model": "torneos.evento",
+    "pk": 1,
+    "fields": {
+      "nombre": "Torneo de Bienvenida",
+      "sede": "INACAP Puerto Montt",
+      "fecha_inicio": "2026-03-20T09:00:00-03:00",
+      "fecha_fin": "2026-03-20T19:00:00-03:00",
+      "descripcion": "Primera jornada del año para recibir a los nuevos estudiantes.",
+      "estado": "finalizado"
+    }
+  },
+  {
+    "model": "torneos.evento",
+    "pk": 2,
+    "fields": {
+      "nombre": "Copa de Invierno",
+      "sede": "INACAP Puerto Montt",
+      "fecha_inicio": "2026-07-10T09:00:00-03:00",
+      "fecha_fin": "2026-07-10T19:00:00-03:00",
+      "descripcion": "Jornada de vacaciones de invierno en el hall.",
+      "estado": "finalizado"
+    }
+  },
+  {
+    "model": "torneos.evento",
+    "pk": 3,
+    "fields": {
+      "nombre": "Jornada Aniversario",
+      "sede": "INACAP Puerto Montt",
+      "fecha_inicio": "2026-10-15T09:00:00-03:00",
+      "fecha_fin": "2026-10-15T19:00:00-03:00",
+      "descripcion": "Torneos por el aniversario de la sede.",
+      "estado": "finalizado"
+    }
+  },
+  {
+    "model": "torneos.evento",
+    "pk": 4,
+    "fields": {
+      "nombre": "Jornada Recreativa de Diciembre",
+      "sede": "INACAP Puerto Montt",
+      "fecha_inicio": "2026-12-10T09:00:00-03:00",
+      "fecha_fin": "2026-12-10T19:00:00-03:00",
+      "descripcion": "Cierre de semestre: ajedrez, tenis de mesa, cubo Rubik y Magic en paralelo.",
+      "estado": "en_curso"
+    }
+  },
+  {
+    "model": "torneos.evento",
+    "pk": 5,
+    "fields": {
+      "nombre": "Jornada de Verano",
+      "sede": "INACAP Puerto Montt",
+      "fecha_inicio": "2027-01-15T09:00:00-03:00",
+      "fecha_fin": "2027-01-15T19:00:00-03:00",
+      "descripcion": "Jornada de verano con juegos de mesa.",
+      "estado": "planificado"
+    }
+  },
+  {
+    "model": "torneos.disciplina",
+    "pk": 1,
+    "fields": {
+      "nombre": "Ajedrez",
+      "tipo_competencia": "enfrentamiento",
+      "permite_empate": true,
+      "gana_menor": true,
+      "unidad": "",
+      "decimales": 0,
+      "penalizacion": 0,
+      "reglas": "Ritmo rápido 10 + 5. Reglamento FIDE.",
+      "activa": true
+    }
+  },
+  {
+    "model": "torneos.disciplina",
+    "pk": 2,
+    "fields": {
+      "nombre": "Magic: The Gathering",
+      "tipo_competencia": "enfrentamiento",
+      "permite_empate": true,
+      "gana_menor": true,
+      "unidad": "",
+      "decimales": 0,
+      "penalizacion": 0,
+      "reglas": "Partidas al mejor de 3, 50 minutos por ronda.",
+      "activa": true
+    }
+  },
+  {
+    "model": "torneos.disciplina",
+    "pk": 3,
+    "fields": {
+      "nombre": "Tenis de mesa",
+      "tipo_competencia": "enfrentamiento",
+      "permite_empate": false,
+      "gana_menor": true,
+      "unidad": "",
+      "decimales": 0,
+      "penalizacion": 0,
+      "reglas": "Al mejor de 5 sets de 11 puntos.",
+      "activa": true
+    }
+  },
+  {
+    "model": "torneos.disciplina",
+    "pk": 4,
+    "fields": {
+      "nombre": "Juegos de mesa",
+      "tipo_competencia": "enfrentamiento",
+      "permite_empate": true,
+      "gana_menor": true,
+      "unidad": "",
+      "decimales": 0,
+      "penalizacion": 0,
+      "reglas": "El juego de cada ronda lo define la organización.",
+      "activa": true
+    }
+  },
+  {
+    "model": "torneos.disciplina",
+    "pk": 5,
+    "fields": {
+      "nombre": "Cubo 3x3",
+      "tipo_competencia": "marca",
+      "permite_empate": false,
+      "gana_menor": true,
+      "unidad": "s",
+      "decimales": 2,
+      "penalizacion": 200,
+      "reglas": "Mezcla oficial. +2 s por cara desalineada; DNF = nulo.",
+      "activa": true
+    }
+  },
+  {
+    "model": "torneos.disciplina",
+    "pk": 6,
+    "fields": {
+      "nombre": "Cubo 2x2",
+      "tipo_competencia": "marca",
+      "permite_empate": false,
+      "gana_menor": true,
+      "unidad": "s",
+      "decimales": 2,
+      "penalizacion": 200,
+      "reglas": "Mezcla oficial. +2 s por cara desalineada; DNF = nulo.",
+      "activa": true
+    }
+  },
+  {
+    "model": "torneos.espacio",
+    "pk": 1,
+    "fields": {
+      "nombre": "Mesa 1 Hall",
+      "ubicacion": "Hall central, primer piso",
+      "tipo": "Mesa",
+      "activo": true,
+      "observaciones": "",
+      "disciplinas": [
+        1,
+        2,
+        4
+      ]
+    }
+  },
+  {
+    "model": "torneos.espacio",
+    "pk": 2,
+    "fields": {
+      "nombre": "Mesa 2 Hall",
+      "ubicacion": "Hall central, primer piso",
+      "tipo": "Mesa",
+      "activo": true,
+      "observaciones": "",
+      "disciplinas": [
+        1,
+        2,
+        4
+      ]
+    }
+  },
+  {
+    "model": "torneos.espacio",
+    "pk": 3,
+    "fields": {
+      "nombre": "Mesa 3 Hall",
+      "ubicacion": "Hall central, primer piso",
+      "tipo": "Mesa",
+      "activo": true,
+      "observaciones": "",
+      "disciplinas": [
+        1,
+        2,
+        4
+      ]
+    }
+  },
+  {
+    "model": "torneos.espacio",
+    "pk": 4,
+    "fields": {
+      "nombre": "Mesa 4 Hall",
+      "ubicacion": "Hall central, primer piso",
+      "tipo": "Mesa",
+      "activo": true,
+      "observaciones": "",
+      "disciplinas": [
+        1,
+        2,
+        4
+      ]
+    }
+  },
+  {
+    "model": "torneos.espacio",
+    "pk": 5,
+    "fields": {
+      "nombre": "Estación de cubo 1",
+      "ubicacion": "Auditorio",
+      "tipo": "Estación",
+      "activo": true,
+      "observaciones": "",
+      "disciplinas": [
+        5,
+        6
+      ]
+    }
+  },
+  {
+    "model": "torneos.espacio",
+    "pk": 6,
+    "fields": {
+      "nombre": "Estación de cubo 2",
+      "ubicacion": "Auditorio",
+      "tipo": "Estación",
+      "activo": true,
+      "observaciones": "",
+      "disciplinas": [
+        5,
+        6
+      ]
+    }
+  },
+  {
+    "model": "torneos.espacio",
+    "pk": 7,
+    "fields": {
+      "nombre": "Mesa de ping-pong",
+      "ubicacion": "Gimnasio",
+      "tipo": "Mesa de ping-pong",
+      "activo": true,
+      "observaciones": "",
+      "disciplinas": [
+        3
+      ]
+    }
+  },
+  {
+    "model": "torneos.participante",
+    "pk": 1,
+    "fields": {
+      "nombre_completo": "Camila Rojas Soto",
+      "rut": "21104729-1",
+      "correo": "camila.rojas1@demo.cl",
+      "rol": "jugador",
+      "carrera": "Analista Programador",
+      "alias": "Cami",
+      "telefono": "+56970000001",
+      "activo": true
+    }
+  },
+  {
+    "model": "torneos.participante",
+    "pk": 2,
+    "fields": {
+      "nombre_completo": "Matías González Pérez",
+      "rut": "21209458-7",
+      "correo": "matias.gonzalez2@demo.cl",
+      "rol": "jugador",
+      "carrera": "Ingeniería en Automatización",
+      "alias": "Mati",
+      "telefono": "+56970000002",
+      "activo": true
+    }
+  },
+  {
+    "model": "torneos.participante",
+    "pk": 3,
+    "fields": {
+      "nombre_completo": "Valentina Muñoz Díaz",
+      "rut": "21314187-2",
+      "correo": "valentina.munoz3@demo.cl",
+      "rol": "jugador",
+      "carrera": "Técnico en Electricidad",
+      "alias": "",
+      "telefono": "+56970000003",
+      "activo": true
+    }
+  },
+  {
+    "model": "torneos.participante",
+    "pk": 4,
+    "fields": {
+      "nombre_completo": "Benjamín Silva Torres",
+      "rut": "21418916-K",
+      "correo": "benjamin.silva4@demo.cl",
+      "rol": "jugador",
+      "carrera": "Ingeniería en Mecánica",
+      "alias": "Benja",
+      "telefono": "+56970000004",
+      "activo": true
+    }
+  },
+  {
+    "model": "torneos.participante",
+    "pk": 5,
+    "fields": {
+      "nombre_completo": "Fernanda Contreras López",
+      "rut": "21523645-5",
+      "correo": "fernanda.contreras5@demo.cl",
+      "rol": "jugador",
+      "carrera": "Ingeniería en Informática",
+      "alias": "",
+      "telefono": "+56970000005",
+      "activo": true
+    }
+  },
+  {
+    "model": "torneos.participante",
+    "pk": 6,
+    "fields": {
+      "nombre_completo": "Joaquín Morales Vera",
+      "rut": "21628374-0",
+      "correo": "joaquin.morales6@demo.cl",
+      "rol": "jugador",
+      "carrera": "Analista Programador",
+      "alias": "",
+      "telefono": "+56970000006",
+      "activo": true
+    }
+  },
+  {
+    "model": "torneos.participante",
+    "pk": 7,
+    "fields": {
+      "nombre_completo": "Javiera Fuentes Castro",
+      "rut": "21733103-K",
+      "correo": "javiera.fuentes7@demo.cl",
+      "rol": "jugador",
+      "carrera": "Ingeniería en Automatización",
+      "alias": "Javi",
+      "telefono": "+56970000007",
+      "activo": true
+    }
+  },
+  {
+    "model": "torneos.participante",
+    "pk": 8,
+    "fields": {
+      "nombre_completo": "Tomás Herrera Navarro",
+      "rut": "21837832-3",
+      "correo": "tomas.herrera8@demo.cl",
+      "rol": "jugador",
+      "carrera": "Técnico en Electricidad",
+      "alias": "",
+      "telefono": "+56970000008",
+      "activo": true
+    }
+  },
+  {
+    "model": "torneos.participante",
+    "pk": 9,
+    "fields": {
+      "nombre_completo": "Antonia Vargas Reyes",
+      "rut": "21942561-9",
+      "correo": "antonia.vargas9@demo.cl",
+      "rol": "jugador",
+      "carrera": "Ingeniería en Mecánica",
+      "alias": "",
+      "telefono": "+56970000009",
+      "activo": true
+    }
+  },
+  {
+    "model": "torneos.participante",
+    "pk": 10,
+    "fields": {
+      "nombre_completo": "Diego Espinoza Paredes",
+      "rut": "22047290-6",
+      "correo": "diego.espinoza10@demo.cl",
+      "rol": "jugador",
+      "carrera": "Ingeniería en Informática",
+      "alias": "",
+      "telefono": "+56970000010",
+      "activo": true
+    }
+  },
+  {
+    "model": "torneos.participante",
+    "pk": 11,
+    "fields": {
+      "nombre_completo": "Martina Cárcamo Oyarzún",
+      "rut": "22152019-K",
+      "correo": "martina.carcamo11@demo.cl",
+      "rol": "jugador",
+      "carrera": "Analista Programador",
+      "alias": "Tina",
+      "telefono": "+56970000011",
+      "activo": true
+    }
+  },
+  {
+    "model": "torneos.participante",
+    "pk": 12,
+    "fields": {
+      "nombre_completo": "Lucas Barrientos Alvarado",
+      "rut": "22256748-3",
+      "correo": "lucas.barrientos12@demo.cl",
+      "rol": "jugador",
+      "carrera": "Ingeniería en Automatización",
+      "alias": "",
+      "telefono": "+56970000012",
+      "activo": true
+    }
+  },
+  {
+    "model": "torneos.participante",
+    "pk": 13,
+    "fields": {
+      "nombre_completo": "Isidora Gallardo Vidal",
+      "rut": "22361477-9",
+      "correo": "isidora.gallardo13@demo.cl",
+      "rol": "jugador",
+      "carrera": "Técnico en Electricidad",
+      "alias": "",
+      "telefono": "+56970000013",
+      "activo": true
+    }
+  },
+  {
+    "model": "torneos.participante",
+    "pk": 14,
+    "fields": {
+      "nombre_completo": "Vicente Mansilla Ruiz",
+      "rut": "22466206-8",
+      "correo": "vicente.mansilla14@demo.cl",
+      "rol": "jugador",
+      "carrera": "Ingeniería en Mecánica",
+      "alias": "Vicho",
+      "telefono": "+56970000014",
+      "activo": true
+    }
+  },
+  {
+    "model": "torneos.participante",
+    "pk": 15,
+    "fields": {
+      "nombre_completo": "Florencia Uribe Cárdenas",
+      "rut": "22570935-1",
+      "correo": "florencia.uribe15@demo.cl",
+      "rol": "jugador",
+      "carrera": "Ingeniería en Informática",
+      "alias": "",
+      "telefono": "+56970000015",
+      "activo": true
+    }
+  },
+  {
+    "model": "torneos.participante",
+    "pk": 16,
+    "fields": {
+      "nombre_completo": "Agustín Bustamante Leiva",
+      "rut": "22675664-7",
+      "correo": "agustin.bustamante16@demo.cl",
+      "rol": "jugador",
+      "carrera": "Analista Programador",
+      "alias": "",
+      "telefono": "+56970000016",
+      "activo": true
+    }
+  },
+  {
+    "model": "torneos.participante",
+    "pk": 17,
+    "fields": {
+      "nombre_completo": "José Ignacio Pérez Low",
+      "rut": "22780393-2",
+      "correo": "jose.perez17@demo.cl",
+      "rol": "jugador",
+      "carrera": "Ingeniería en Automatización",
+      "alias": "Nacho",
+      "telefono": "+56970000017",
+      "activo": true
+    }
+  },
+  {
+    "model": "torneos.participante",
+    "pk": 18,
+    "fields": {
+      "nombre_completo": "Sofía Andrade Mella",
+      "rut": "22885122-1",
+      "correo": "sofia.andrade18@demo.cl",
+      "rol": "jugador",
+      "carrera": "Técnico en Electricidad",
+      "alias": "",
+      "telefono": "+56970000018",
+      "activo": true
+    }
+  },
+  {
+    "model": "torneos.participante",
+    "pk": 19,
+    "fields": {
+      "nombre_completo": "Maximiliano Ojeda Toledo",
+      "rut": "22989851-5",
+      "correo": "maximiliano.ojeda19@demo.cl",
+      "rol": "jugador",
+      "carrera": "Ingeniería en Mecánica",
+      "alias": "Maxi",
+      "telefono": "+56970000019",
+      "activo": true
+    }
+  },
+  {
+    "model": "torneos.participante",
+    "pk": 20,
+    "fields": {
+      "nombre_completo": "Patricia Henríquez Soto",
+      "rut": "23094580-2",
+      "correo": "patricia.henriquez20@demo.cl",
+      "rol": "juez",
+      "carrera": "Docente",
+      "alias": "",
+      "telefono": "+56970000020",
+      "activo": true
+    }
+  },
+  {
+    "model": "torneos.participante",
+    "pk": 21,
+    "fields": {
+      "nombre_completo": "Ricardo Almonacid Vera",
+      "rut": "23199309-6",
+      "correo": "ricardo.almonacid21@demo.cl",
+      "rol": "juez",
+      "carrera": "Docente",
+      "alias": "",
+      "telefono": "+56970000021",
+      "activo": true
+    }
+  },
+  {
+    "model": "torneos.participante",
+    "pk": 22,
+    "fields": {
+      "nombre_completo": "Daniela Igor Paredes",
+      "rut": "23304038-K",
+      "correo": "daniela.igor22@demo.cl",
+      "rol": "juez",
+      "carrera": "Docente",
+      "alias": "",
+      "telefono": "+56970000022",
+      "activo": true
+    }
+  },
+  {
+    "model": "torneos.participante",
+    "pk": 23,
+    "fields": {
+      "nombre_completo": "Hernán Gómez Cárdenas",
+      "rut": "23408767-3",
+      "correo": "hernan.gomez23@demo.cl",
+      "rol": "portero",
+      "carrera": "Administrativo",
+      "alias": "",
+      "telefono": "+56970000023",
+      "activo": true
+    }
+  },
+  {
+    "model": "torneos.participante",
+    "pk": 24,
+    "fields": {
+      "nombre_completo": "Carolina Saldivia Ruiz",
+      "rut": "23513496-9",
+      "correo": "carolina.saldivia24@demo.cl",
+      "rol": "portero",
+      "carrera": "Administrativo",
+      "alias": "",
+      "telefono": "+56970000024",
+      "activo": true
+    }
+  },
+  {
+    "model": "torneos.torneo",
+    "pk": 1,
+    "fields": {
+      "evento": 4,
+      "disciplina": 1,
+      "nombre": "Ajedrez Rápido Diciembre",
+      "formato": "por_puntos",
+      "cupo_maximo": 8,
+      "estado": "en_curso",
+      "ronda_actual": 2,
+      "clasifican_por_ronda": null,
+      "intentos": null,
+      "descartar_mejores": 0,
+      "descartar_peores": 0
+    }
+  },
+  {
+    "model": "torneos.torneo",
+    "pk": 2,
+    "fields": {
+      "evento": 4,
+      "disciplina": 3,
+      "nombre": "Tenis de Mesa Diciembre",
+      "formato": "eliminacion_directa",
+      "cupo_maximo": 8,
+      "estado": "en_curso",
+      "ronda_actual": 1,
+      "clasifican_por_ronda": null,
+      "intentos": null,
+      "descartar_mejores": 0,
+      "descartar_peores": 0
+    }
+  },
+  {
+    "model": "torneos.torneo",
+    "pk": 3,
+    "fields": {
+      "evento": 4,
+      "disciplina": 5,
+      "nombre": "Cubo 3x3 Duelos (Mo3)",
+      "formato": "eliminacion_directa",
+      "cupo_maximo": 8,
+      "estado": "en_curso",
+      "ronda_actual": 1,
+      "clasifican_por_ronda": null,
+      "intentos": 3,
+      "descartar_mejores": 0,
+      "descartar_peores": 0
+    }
+  },
+  {
+    "model": "torneos.torneo",
+    "pk": 4,
+    "fields": {
+      "evento": 4,
+      "disciplina": 5,
+      "nombre": "Cubo 3x3 Ranking (Ao5)",
+      "formato": "por_marca",
+      "cupo_maximo": 16,
+      "estado": "en_curso",
+      "ronda_actual": 1,
+      "clasifican_por_ronda": 4,
+      "intentos": 5,
+      "descartar_mejores": 1,
+      "descartar_peores": 1
+    }
+  },
+  {
+    "model": "torneos.torneo",
+    "pk": 5,
+    "fields": {
+      "evento": 4,
+      "disciplina": 2,
+      "nombre": "Magic Draft Diciembre",
+      "formato": "por_puntos",
+      "cupo_maximo": 16,
+      "estado": "inscripciones_abiertas",
+      "ronda_actual": 0,
+      "clasifican_por_ronda": null,
+      "intentos": null,
+      "descartar_mejores": 0,
+      "descartar_peores": 0
+    }
+  },
+  {
+    "model": "torneos.torneo",
+    "pk": 6,
+    "fields": {
+      "evento": 3,
+      "disciplina": 1,
+      "nombre": "Ajedrez Aniversario",
+      "formato": "eliminacion_directa",
+      "cupo_maximo": 8,
+      "estado": "finalizado",
+      "ronda_actual": 2,
+      "clasifican_por_ronda": null,
+      "intentos": null,
+      "descartar_mejores": 0,
+      "descartar_peores": 0
+    }
+  },
+  {
+    "model": "torneos.torneo",
+    "pk": 7,
+    "fields": {
+      "evento": 5,
+      "disciplina": 4,
+      "nombre": "Juegos de Mesa Verano",
+      "formato": "por_puntos",
+      "cupo_maximo": 12,
+      "estado": "inscripciones_abiertas",
+      "ronda_actual": 0,
+      "clasifican_por_ronda": null,
+      "intentos": null,
+      "descartar_mejores": 0,
+      "descartar_peores": 0
+    }
+  },
+  {
+    "model": "torneos.inscripcion",
+    "pk": 1,
+    "fields": {
+      "torneo": 1,
+      "participante": 1,
+      "estado": "confirmada",
+      "check_in": true,
+      "semilla": 1,
+      "ronda_alcanzada": 1,
+      "fecha_inscripcion": "2026-12-01T12:00:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.inscripcion",
+    "pk": 2,
+    "fields": {
+      "torneo": 1,
+      "participante": 2,
+      "estado": "confirmada",
+      "check_in": true,
+      "semilla": 2,
+      "ronda_alcanzada": 1,
+      "fecha_inscripcion": "2026-12-01T12:00:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.inscripcion",
+    "pk": 3,
+    "fields": {
+      "torneo": 1,
+      "participante": 3,
+      "estado": "confirmada",
+      "check_in": true,
+      "semilla": 3,
+      "ronda_alcanzada": 1,
+      "fecha_inscripcion": "2026-12-01T12:00:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.inscripcion",
+    "pk": 4,
+    "fields": {
+      "torneo": 1,
+      "participante": 4,
+      "estado": "confirmada",
+      "check_in": true,
+      "semilla": 4,
+      "ronda_alcanzada": 1,
+      "fecha_inscripcion": "2026-12-01T12:00:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.inscripcion",
+    "pk": 5,
+    "fields": {
+      "torneo": 1,
+      "participante": 5,
+      "estado": "confirmada",
+      "check_in": true,
+      "semilla": 5,
+      "ronda_alcanzada": 1,
+      "fecha_inscripcion": "2026-12-01T12:00:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.inscripcion",
+    "pk": 6,
+    "fields": {
+      "torneo": 1,
+      "participante": 6,
+      "estado": "confirmada",
+      "check_in": true,
+      "semilla": 6,
+      "ronda_alcanzada": 1,
+      "fecha_inscripcion": "2026-12-01T12:00:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.inscripcion",
+    "pk": 7,
+    "fields": {
+      "torneo": 2,
+      "participante": 7,
+      "estado": "confirmada",
+      "check_in": true,
+      "semilla": 1,
+      "ronda_alcanzada": 1,
+      "fecha_inscripcion": "2026-12-01T12:00:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.inscripcion",
+    "pk": 8,
+    "fields": {
+      "torneo": 2,
+      "participante": 8,
+      "estado": "confirmada",
+      "check_in": true,
+      "semilla": 2,
+      "ronda_alcanzada": 1,
+      "fecha_inscripcion": "2026-12-01T12:00:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.inscripcion",
+    "pk": 9,
+    "fields": {
+      "torneo": 2,
+      "participante": 9,
+      "estado": "confirmada",
+      "check_in": true,
+      "semilla": 3,
+      "ronda_alcanzada": 1,
+      "fecha_inscripcion": "2026-12-01T12:00:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.inscripcion",
+    "pk": 10,
+    "fields": {
+      "torneo": 2,
+      "participante": 10,
+      "estado": "confirmada",
+      "check_in": true,
+      "semilla": 4,
+      "ronda_alcanzada": 1,
+      "fecha_inscripcion": "2026-12-01T12:00:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.inscripcion",
+    "pk": 11,
+    "fields": {
+      "torneo": 2,
+      "participante": 1,
+      "estado": "confirmada",
+      "check_in": true,
+      "semilla": 5,
+      "ronda_alcanzada": 1,
+      "fecha_inscripcion": "2026-12-01T12:00:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.inscripcion",
+    "pk": 12,
+    "fields": {
+      "torneo": 3,
+      "participante": 11,
+      "estado": "confirmada",
+      "check_in": true,
+      "semilla": 1,
+      "ronda_alcanzada": 1,
+      "fecha_inscripcion": "2026-12-01T12:00:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.inscripcion",
+    "pk": 13,
+    "fields": {
+      "torneo": 3,
+      "participante": 12,
+      "estado": "confirmada",
+      "check_in": true,
+      "semilla": 2,
+      "ronda_alcanzada": 1,
+      "fecha_inscripcion": "2026-12-01T12:00:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.inscripcion",
+    "pk": 14,
+    "fields": {
+      "torneo": 3,
+      "participante": 13,
+      "estado": "confirmada",
+      "check_in": true,
+      "semilla": 3,
+      "ronda_alcanzada": 1,
+      "fecha_inscripcion": "2026-12-01T12:00:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.inscripcion",
+    "pk": 15,
+    "fields": {
+      "torneo": 3,
+      "participante": 14,
+      "estado": "confirmada",
+      "check_in": true,
+      "semilla": 4,
+      "ronda_alcanzada": 1,
+      "fecha_inscripcion": "2026-12-01T12:00:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.inscripcion",
+    "pk": 16,
+    "fields": {
+      "torneo": 4,
+      "participante": 11,
+      "estado": "confirmada",
+      "check_in": true,
+      "semilla": null,
+      "ronda_alcanzada": 1,
+      "fecha_inscripcion": "2026-12-01T12:00:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.inscripcion",
+    "pk": 17,
+    "fields": {
+      "torneo": 4,
+      "participante": 12,
+      "estado": "confirmada",
+      "check_in": true,
+      "semilla": null,
+      "ronda_alcanzada": 1,
+      "fecha_inscripcion": "2026-12-01T12:00:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.inscripcion",
+    "pk": 18,
+    "fields": {
+      "torneo": 4,
+      "participante": 13,
+      "estado": "confirmada",
+      "check_in": true,
+      "semilla": null,
+      "ronda_alcanzada": 1,
+      "fecha_inscripcion": "2026-12-01T12:00:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.inscripcion",
+    "pk": 19,
+    "fields": {
+      "torneo": 4,
+      "participante": 14,
+      "estado": "confirmada",
+      "check_in": true,
+      "semilla": null,
+      "ronda_alcanzada": 1,
+      "fecha_inscripcion": "2026-12-01T12:00:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.inscripcion",
+    "pk": 20,
+    "fields": {
+      "torneo": 4,
+      "participante": 15,
+      "estado": "confirmada",
+      "check_in": true,
+      "semilla": null,
+      "ronda_alcanzada": 1,
+      "fecha_inscripcion": "2026-12-01T12:00:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.inscripcion",
+    "pk": 21,
+    "fields": {
+      "torneo": 4,
+      "participante": 16,
+      "estado": "confirmada",
+      "check_in": true,
+      "semilla": null,
+      "ronda_alcanzada": 1,
+      "fecha_inscripcion": "2026-12-01T12:00:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.inscripcion",
+    "pk": 22,
+    "fields": {
+      "torneo": 4,
+      "participante": 2,
+      "estado": "confirmada",
+      "check_in": true,
+      "semilla": null,
+      "ronda_alcanzada": 1,
+      "fecha_inscripcion": "2026-12-01T12:00:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.inscripcion",
+    "pk": 23,
+    "fields": {
+      "torneo": 4,
+      "participante": 7,
+      "estado": "confirmada",
+      "check_in": true,
+      "semilla": null,
+      "ronda_alcanzada": 1,
+      "fecha_inscripcion": "2026-12-01T12:00:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.inscripcion",
+    "pk": 24,
+    "fields": {
+      "torneo": 6,
+      "participante": 1,
+      "estado": "confirmada",
+      "check_in": true,
+      "semilla": 1,
+      "ronda_alcanzada": 3,
+      "fecha_inscripcion": "2026-10-01T12:00:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.inscripcion",
+    "pk": 25,
+    "fields": {
+      "torneo": 6,
+      "participante": 3,
+      "estado": "confirmada",
+      "check_in": true,
+      "semilla": 2,
+      "ronda_alcanzada": 1,
+      "fecha_inscripcion": "2026-10-01T12:00:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.inscripcion",
+    "pk": 26,
+    "fields": {
+      "torneo": 6,
+      "participante": 5,
+      "estado": "confirmada",
+      "check_in": true,
+      "semilla": 3,
+      "ronda_alcanzada": 2,
+      "fecha_inscripcion": "2026-10-01T12:00:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.inscripcion",
+    "pk": 27,
+    "fields": {
+      "torneo": 6,
+      "participante": 8,
+      "estado": "confirmada",
+      "check_in": true,
+      "semilla": 4,
+      "ronda_alcanzada": 1,
+      "fecha_inscripcion": "2026-10-01T12:00:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.inscripcion",
+    "pk": 28,
+    "fields": {
+      "torneo": 7,
+      "participante": 2,
+      "estado": "pendiente",
+      "check_in": false,
+      "semilla": null,
+      "ronda_alcanzada": 1,
+      "fecha_inscripcion": "2026-12-05T12:00:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.inscripcion",
+    "pk": 29,
+    "fields": {
+      "torneo": 7,
+      "participante": 4,
+      "estado": "pendiente",
+      "check_in": false,
+      "semilla": null,
+      "ronda_alcanzada": 1,
+      "fecha_inscripcion": "2026-12-05T12:00:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.inscripcion",
+    "pk": 30,
+    "fields": {
+      "torneo": 7,
+      "participante": 6,
+      "estado": "pendiente",
+      "check_in": false,
+      "semilla": null,
+      "ronda_alcanzada": 1,
+      "fecha_inscripcion": "2026-12-05T12:00:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.inscripcion",
+    "pk": 31,
+    "fields": {
+      "torneo": 5,
+      "participante": 17,
+      "estado": "pendiente",
+      "check_in": false,
+      "semilla": null,
+      "ronda_alcanzada": 1,
+      "fecha_inscripcion": "2026-12-06T12:00:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.inscripcion",
+    "pk": 32,
+    "fields": {
+      "torneo": 5,
+      "participante": 18,
+      "estado": "pendiente",
+      "check_in": false,
+      "semilla": null,
+      "ronda_alcanzada": 1,
+      "fecha_inscripcion": "2026-12-06T12:00:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.inscripcion",
+    "pk": 33,
+    "fields": {
+      "torneo": 5,
+      "participante": 19,
+      "estado": "pendiente",
+      "check_in": false,
+      "semilla": null,
+      "ronda_alcanzada": 1,
+      "fecha_inscripcion": "2026-12-06T12:00:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.partida",
+    "pk": 1,
+    "fields": {
+      "torneo": 1,
+      "ronda": 1,
+      "espacio": 1,
+      "jugador_a": 1,
+      "jugador_b": 6,
+      "hora_programada": "2026-12-10T09:30:00-03:00",
+      "estado": "finalizada",
+      "hora_inicio": "2026-12-10T09:30:00-03:00",
+      "hora_fin": "2026-12-10T09:55:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.partida",
+    "pk": 2,
+    "fields": {
+      "torneo": 1,
+      "ronda": 1,
+      "espacio": 2,
+      "jugador_a": 2,
+      "jugador_b": 5,
+      "hora_programada": "2026-12-10T09:30:00-03:00",
+      "estado": "finalizada",
+      "hora_inicio": "2026-12-10T09:30:00-03:00",
+      "hora_fin": "2026-12-10T10:00:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.partida",
+    "pk": 3,
+    "fields": {
+      "torneo": 1,
+      "ronda": 1,
+      "espacio": 3,
+      "jugador_a": 3,
+      "jugador_b": 4,
+      "hora_programada": "2026-12-10T09:30:00-03:00",
+      "estado": "finalizada",
+      "hora_inicio": "2026-12-10T09:30:00-03:00",
+      "hora_fin": "2026-12-10T10:05:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.partida",
+    "pk": 4,
+    "fields": {
+      "torneo": 1,
+      "ronda": 2,
+      "espacio": 1,
+      "jugador_a": 1,
+      "jugador_b": 2,
+      "hora_programada": "2026-12-10T10:30:00-03:00",
+      "estado": "en_juego",
+      "hora_inicio": "2026-12-10T10:30:00-03:00",
+      "hora_fin": null
+    }
+  },
+  {
+    "model": "torneos.partida",
+    "pk": 5,
+    "fields": {
+      "torneo": 1,
+      "ronda": 2,
+      "espacio": 2,
+      "jugador_a": 4,
+      "jugador_b": 5,
+      "hora_programada": "2026-12-10T10:30:00-03:00",
+      "estado": "llamada",
+      "hora_inicio": null,
+      "hora_fin": null
+    }
+  },
+  {
+    "model": "torneos.partida",
+    "pk": 6,
+    "fields": {
+      "torneo": 1,
+      "ronda": 2,
+      "espacio": null,
+      "jugador_a": 3,
+      "jugador_b": 6,
+      "hora_programada": "2026-12-10T11:00:00-03:00",
+      "estado": "pendiente",
+      "hora_inicio": null,
+      "hora_fin": null
+    }
+  },
+  {
+    "model": "torneos.partida",
+    "pk": 7,
+    "fields": {
+      "torneo": 2,
+      "ronda": 1,
+      "espacio": null,
+      "jugador_a": 7,
+      "jugador_b": null,
+      "hora_programada": null,
+      "estado": "finalizada",
+      "hora_inicio": "2026-12-10T09:45:00-03:00",
+      "hora_fin": "2026-12-10T09:45:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.partida",
+    "pk": 8,
+    "fields": {
+      "torneo": 2,
+      "ronda": 1,
+      "espacio": 7,
+      "jugador_a": 8,
+      "jugador_b": 11,
+      "hora_programada": "2026-12-10T09:50:00-03:00",
+      "estado": "finalizada",
+      "hora_inicio": "2026-12-10T09:50:00-03:00",
+      "hora_fin": "2026-12-10T10:20:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.partida",
+    "pk": 9,
+    "fields": {
+      "torneo": 2,
+      "ronda": 1,
+      "espacio": 7,
+      "jugador_a": 9,
+      "jugador_b": 10,
+      "hora_programada": "2026-12-10T10:25:00-03:00",
+      "estado": "en_juego",
+      "hora_inicio": "2026-12-10T10:25:00-03:00",
+      "hora_fin": null
+    }
+  },
+  {
+    "model": "torneos.partida",
+    "pk": 10,
+    "fields": {
+      "torneo": 3,
+      "ronda": 1,
+      "espacio": 5,
+      "jugador_a": 12,
+      "jugador_b": 15,
+      "hora_programada": "2026-12-10T10:00:00-03:00",
+      "estado": "finalizada",
+      "hora_inicio": "2026-12-10T10:00:00-03:00",
+      "hora_fin": "2026-12-10T10:15:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.partida",
+    "pk": 11,
+    "fields": {
+      "torneo": 3,
+      "ronda": 1,
+      "espacio": 5,
+      "jugador_a": 13,
+      "jugador_b": 14,
+      "hora_programada": "2026-12-10T10:20:00-03:00",
+      "estado": "en_juego",
+      "hora_inicio": "2026-12-10T10:20:00-03:00",
+      "hora_fin": null
+    }
+  },
+  {
+    "model": "torneos.partida",
+    "pk": 12,
+    "fields": {
+      "torneo": 6,
+      "ronda": 1,
+      "espacio": 1,
+      "jugador_a": 24,
+      "jugador_b": 27,
+      "hora_programada": "2026-10-15T10:00:00-03:00",
+      "estado": "finalizada",
+      "hora_inicio": "2026-10-15T10:00:00-03:00",
+      "hora_fin": "2026-10-15T10:40:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.partida",
+    "pk": 13,
+    "fields": {
+      "torneo": 6,
+      "ronda": 1,
+      "espacio": 2,
+      "jugador_a": 25,
+      "jugador_b": 26,
+      "hora_programada": "2026-10-15T10:00:00-03:00",
+      "estado": "finalizada",
+      "hora_inicio": "2026-10-15T10:00:00-03:00",
+      "hora_fin": "2026-10-15T10:45:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.partida",
+    "pk": 14,
+    "fields": {
+      "torneo": 6,
+      "ronda": 2,
+      "espacio": 1,
+      "jugador_a": 24,
+      "jugador_b": 26,
+      "hora_programada": "2026-10-15T11:00:00-03:00",
+      "estado": "finalizada",
+      "hora_inicio": "2026-10-15T11:00:00-03:00",
+      "hora_fin": "2026-10-15T11:50:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.resultadopartida",
+    "pk": 1,
+    "fields": {
+      "partida": 1,
+      "puntaje_a": null,
+      "puntaje_b": null,
+      "ganador": 1,
+      "registrado_por": "Patricia Henríquez Soto",
+      "registrado_en": "2026-12-10T09:55:00-03:00",
+      "observaciones": ""
+    }
+  },
+  {
+    "model": "torneos.resultadopartida",
+    "pk": 2,
+    "fields": {
+      "partida": 2,
+      "puntaje_a": null,
+      "puntaje_b": null,
+      "ganador": null,
+      "registrado_por": "Patricia Henríquez Soto",
+      "registrado_en": "2026-12-10T10:00:00-03:00",
+      "observaciones": "Tablas por repetición."
+    }
+  },
+  {
+    "model": "torneos.resultadopartida",
+    "pk": 3,
+    "fields": {
+      "partida": 3,
+      "puntaje_a": null,
+      "puntaje_b": null,
+      "ganador": 4,
+      "registrado_por": "Ricardo Almonacid Vera",
+      "registrado_en": "2026-12-10T10:05:00-03:00",
+      "observaciones": ""
+    }
+  },
+  {
+    "model": "torneos.resultadopartida",
+    "pk": 4,
+    "fields": {
+      "partida": 7,
+      "puntaje_a": null,
+      "puntaje_b": null,
+      "ganador": 7,
+      "registrado_por": "Sistema",
+      "registrado_en": "2026-12-10T09:45:00-03:00",
+      "observaciones": "Pase libre"
+    }
+  },
+  {
+    "model": "torneos.resultadopartida",
+    "pk": 5,
+    "fields": {
+      "partida": 8,
+      "puntaje_a": 3,
+      "puntaje_b": 1,
+      "ganador": 8,
+      "registrado_por": "Daniela Igor Paredes",
+      "registrado_en": "2026-12-10T10:20:00-03:00",
+      "observaciones": ""
+    }
+  },
+  {
+    "model": "torneos.resultadopartida",
+    "pk": 6,
+    "fields": {
+      "partida": 10,
+      "puntaje_a": null,
+      "puntaje_b": null,
+      "ganador": 12,
+      "registrado_por": "Sistema (marcas)",
+      "registrado_en": "2026-12-10T10:15:00-03:00",
+      "observaciones": "Decidido por marcas"
+    }
+  },
+  {
+    "model": "torneos.resultadopartida",
+    "pk": 7,
+    "fields": {
+      "partida": 12,
+      "puntaje_a": null,
+      "puntaje_b": null,
+      "ganador": 24,
+      "registrado_por": "Patricia Henríquez Soto",
+      "registrado_en": "2026-10-15T10:40:00-03:00",
+      "observaciones": ""
+    }
+  },
+  {
+    "model": "torneos.resultadopartida",
+    "pk": 8,
+    "fields": {
+      "partida": 13,
+      "puntaje_a": null,
+      "puntaje_b": null,
+      "ganador": 26,
+      "registrado_por": "Patricia Henríquez Soto",
+      "registrado_en": "2026-10-15T10:45:00-03:00",
+      "observaciones": ""
+    }
+  },
+  {
+    "model": "torneos.resultadopartida",
+    "pk": 9,
+    "fields": {
+      "partida": 14,
+      "puntaje_a": null,
+      "puntaje_b": null,
+      "ganador": 24,
+      "registrado_por": "Patricia Henríquez Soto",
+      "registrado_en": "2026-10-15T11:50:00-03:00",
+      "observaciones": ""
+    }
+  },
+  {
+    "model": "torneos.intento",
+    "pk": 1,
+    "fields": {
+      "inscripcion": 12,
+      "partida": 10,
+      "ronda": 1,
+      "numero": 1,
+      "valor": 1523,
+      "penalizado": false,
+      "nulo": false,
+      "registrado_por": "Ricardo Almonacid Vera",
+      "registrado_en": "2026-12-10T10:10:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.intento",
+    "pk": 2,
+    "fields": {
+      "inscripcion": 12,
+      "partida": 10,
+      "ronda": 1,
+      "numero": 2,
+      "valor": 1610,
+      "penalizado": false,
+      "nulo": false,
+      "registrado_por": "Ricardo Almonacid Vera",
+      "registrado_en": "2026-12-10T10:10:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.intento",
+    "pk": 3,
+    "fields": {
+      "inscripcion": 12,
+      "partida": 10,
+      "ronda": 1,
+      "numero": 3,
+      "valor": 1488,
+      "penalizado": false,
+      "nulo": false,
+      "registrado_por": "Ricardo Almonacid Vera",
+      "registrado_en": "2026-12-10T10:10:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.intento",
+    "pk": 4,
+    "fields": {
+      "inscripcion": 15,
+      "partida": 10,
+      "ronda": 1,
+      "numero": 1,
+      "valor": 1802,
+      "penalizado": false,
+      "nulo": false,
+      "registrado_por": "Ricardo Almonacid Vera",
+      "registrado_en": "2026-12-10T10:12:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.intento",
+    "pk": 5,
+    "fields": {
+      "inscripcion": 15,
+      "partida": 10,
+      "ronda": 1,
+      "numero": 2,
+      "valor": 1755,
+      "penalizado": false,
+      "nulo": false,
+      "registrado_por": "Ricardo Almonacid Vera",
+      "registrado_en": "2026-12-10T10:12:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.intento",
+    "pk": 6,
+    "fields": {
+      "inscripcion": 15,
+      "partida": 10,
+      "ronda": 1,
+      "numero": 3,
+      "valor": 1910,
+      "penalizado": false,
+      "nulo": false,
+      "registrado_por": "Ricardo Almonacid Vera",
+      "registrado_en": "2026-12-10T10:12:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.intento",
+    "pk": 7,
+    "fields": {
+      "inscripcion": 13,
+      "partida": 11,
+      "ronda": 1,
+      "numero": 1,
+      "valor": 1698,
+      "penalizado": false,
+      "nulo": false,
+      "registrado_por": "Ricardo Almonacid Vera",
+      "registrado_en": "2026-12-10T10:30:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.intento",
+    "pk": 8,
+    "fields": {
+      "inscripcion": 13,
+      "partida": 11,
+      "ronda": 1,
+      "numero": 2,
+      "valor": 1745,
+      "penalizado": false,
+      "nulo": false,
+      "registrado_por": "Ricardo Almonacid Vera",
+      "registrado_en": "2026-12-10T10:30:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.intento",
+    "pk": 9,
+    "fields": {
+      "inscripcion": 13,
+      "partida": 11,
+      "ronda": 1,
+      "numero": 3,
+      "valor": 1630,
+      "penalizado": false,
+      "nulo": false,
+      "registrado_por": "Ricardo Almonacid Vera",
+      "registrado_en": "2026-12-10T10:30:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.intento",
+    "pk": 10,
+    "fields": {
+      "inscripcion": 14,
+      "partida": 11,
+      "ronda": 1,
+      "numero": 1,
+      "valor": 1720,
+      "penalizado": false,
+      "nulo": false,
+      "registrado_por": "Ricardo Almonacid Vera",
+      "registrado_en": "2026-12-10T10:31:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.intento",
+    "pk": 11,
+    "fields": {
+      "inscripcion": 16,
+      "partida": null,
+      "ronda": 1,
+      "numero": 1,
+      "valor": 1450,
+      "penalizado": false,
+      "nulo": false,
+      "registrado_por": "Daniela Igor Paredes",
+      "registrado_en": "2026-12-10T11:00:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.intento",
+    "pk": 12,
+    "fields": {
+      "inscripcion": 16,
+      "partida": null,
+      "ronda": 1,
+      "numero": 2,
+      "valor": 1520,
+      "penalizado": false,
+      "nulo": false,
+      "registrado_por": "Daniela Igor Paredes",
+      "registrado_en": "2026-12-10T11:00:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.intento",
+    "pk": 13,
+    "fields": {
+      "inscripcion": 16,
+      "partida": null,
+      "ronda": 1,
+      "numero": 3,
+      "valor": 1398,
+      "penalizado": false,
+      "nulo": false,
+      "registrado_por": "Daniela Igor Paredes",
+      "registrado_en": "2026-12-10T11:00:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.intento",
+    "pk": 14,
+    "fields": {
+      "inscripcion": 16,
+      "partida": null,
+      "ronda": 1,
+      "numero": 4,
+      "valor": 1610,
+      "penalizado": false,
+      "nulo": false,
+      "registrado_por": "Daniela Igor Paredes",
+      "registrado_en": "2026-12-10T11:00:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.intento",
+    "pk": 15,
+    "fields": {
+      "inscripcion": 16,
+      "partida": null,
+      "ronda": 1,
+      "numero": 5,
+      "valor": 1475,
+      "penalizado": false,
+      "nulo": false,
+      "registrado_por": "Daniela Igor Paredes",
+      "registrado_en": "2026-12-10T11:00:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.intento",
+    "pk": 16,
+    "fields": {
+      "inscripcion": 17,
+      "partida": null,
+      "ronda": 1,
+      "numero": 1,
+      "valor": 1702,
+      "penalizado": false,
+      "nulo": false,
+      "registrado_por": "Daniela Igor Paredes",
+      "registrado_en": "2026-12-10T11:05:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.intento",
+    "pk": 17,
+    "fields": {
+      "inscripcion": 17,
+      "partida": null,
+      "ronda": 1,
+      "numero": 2,
+      "valor": 1655,
+      "penalizado": false,
+      "nulo": false,
+      "registrado_por": "Daniela Igor Paredes",
+      "registrado_en": "2026-12-10T11:05:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.intento",
+    "pk": 18,
+    "fields": {
+      "inscripcion": 17,
+      "partida": null,
+      "ronda": 1,
+      "numero": 3,
+      "valor": 1810,
+      "penalizado": false,
+      "nulo": false,
+      "registrado_por": "Daniela Igor Paredes",
+      "registrado_en": "2026-12-10T11:05:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.intento",
+    "pk": 19,
+    "fields": {
+      "inscripcion": 17,
+      "partida": null,
+      "ronda": 1,
+      "numero": 4,
+      "valor": 1599,
+      "penalizado": false,
+      "nulo": false,
+      "registrado_por": "Daniela Igor Paredes",
+      "registrado_en": "2026-12-10T11:05:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.intento",
+    "pk": 20,
+    "fields": {
+      "inscripcion": 17,
+      "partida": null,
+      "ronda": 1,
+      "numero": 5,
+      "valor": 1733,
+      "penalizado": false,
+      "nulo": false,
+      "registrado_por": "Daniela Igor Paredes",
+      "registrado_en": "2026-12-10T11:05:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.intento",
+    "pk": 21,
+    "fields": {
+      "inscripcion": 18,
+      "partida": null,
+      "ronda": 1,
+      "numero": 1,
+      "valor": 1580,
+      "penalizado": false,
+      "nulo": false,
+      "registrado_por": "Daniela Igor Paredes",
+      "registrado_en": "2026-12-10T11:10:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.intento",
+    "pk": 22,
+    "fields": {
+      "inscripcion": 18,
+      "partida": null,
+      "ronda": 1,
+      "numero": 2,
+      "valor": 1420,
+      "penalizado": true,
+      "nulo": false,
+      "registrado_por": "Daniela Igor Paredes",
+      "registrado_en": "2026-12-10T11:10:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.intento",
+    "pk": 23,
+    "fields": {
+      "inscripcion": 18,
+      "partida": null,
+      "ronda": 1,
+      "numero": 3,
+      "valor": 1550,
+      "penalizado": false,
+      "nulo": false,
+      "registrado_por": "Daniela Igor Paredes",
+      "registrado_en": "2026-12-10T11:10:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.intento",
+    "pk": 24,
+    "fields": {
+      "inscripcion": 18,
+      "partida": null,
+      "ronda": 1,
+      "numero": 4,
+      "valor": 1490,
+      "penalizado": false,
+      "nulo": false,
+      "registrado_por": "Daniela Igor Paredes",
+      "registrado_en": "2026-12-10T11:10:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.intento",
+    "pk": 25,
+    "fields": {
+      "inscripcion": 18,
+      "partida": null,
+      "ronda": 1,
+      "numero": 5,
+      "valor": 1600,
+      "penalizado": false,
+      "nulo": false,
+      "registrado_por": "Daniela Igor Paredes",
+      "registrado_en": "2026-12-10T11:10:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.intento",
+    "pk": 26,
+    "fields": {
+      "inscripcion": 19,
+      "partida": null,
+      "ronda": 1,
+      "numero": 1,
+      "valor": 2010,
+      "penalizado": false,
+      "nulo": false,
+      "registrado_por": "Daniela Igor Paredes",
+      "registrado_en": "2026-12-10T11:15:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.intento",
+    "pk": 27,
+    "fields": {
+      "inscripcion": 19,
+      "partida": null,
+      "ronda": 1,
+      "numero": 2,
+      "valor": 1890,
+      "penalizado": false,
+      "nulo": false,
+      "registrado_por": "Daniela Igor Paredes",
+      "registrado_en": "2026-12-10T11:15:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.intento",
+    "pk": 28,
+    "fields": {
+      "inscripcion": 19,
+      "partida": null,
+      "ronda": 1,
+      "numero": 3,
+      "valor": null,
+      "penalizado": false,
+      "nulo": true,
+      "registrado_por": "Daniela Igor Paredes",
+      "registrado_en": "2026-12-10T11:15:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.intento",
+    "pk": 29,
+    "fields": {
+      "inscripcion": 19,
+      "partida": null,
+      "ronda": 1,
+      "numero": 4,
+      "valor": 1950,
+      "penalizado": false,
+      "nulo": false,
+      "registrado_por": "Daniela Igor Paredes",
+      "registrado_en": "2026-12-10T11:15:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.intento",
+    "pk": 30,
+    "fields": {
+      "inscripcion": 19,
+      "partida": null,
+      "ronda": 1,
+      "numero": 5,
+      "valor": 1920,
+      "penalizado": false,
+      "nulo": false,
+      "registrado_por": "Daniela Igor Paredes",
+      "registrado_en": "2026-12-10T11:15:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.intento",
+    "pk": 31,
+    "fields": {
+      "inscripcion": 22,
+      "partida": null,
+      "ronda": 1,
+      "numero": 1,
+      "valor": 2210,
+      "penalizado": false,
+      "nulo": false,
+      "registrado_por": "Daniela Igor Paredes",
+      "registrado_en": "2026-12-10T11:20:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.intento",
+    "pk": 32,
+    "fields": {
+      "inscripcion": 22,
+      "partida": null,
+      "ronda": 1,
+      "numero": 2,
+      "valor": 2105,
+      "penalizado": false,
+      "nulo": false,
+      "registrado_por": "Daniela Igor Paredes",
+      "registrado_en": "2026-12-10T11:20:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.intento",
+    "pk": 33,
+    "fields": {
+      "inscripcion": 22,
+      "partida": null,
+      "ronda": 1,
+      "numero": 3,
+      "valor": 2300,
+      "penalizado": false,
+      "nulo": false,
+      "registrado_por": "Daniela Igor Paredes",
+      "registrado_en": "2026-12-10T11:20:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.intento",
+    "pk": 34,
+    "fields": {
+      "inscripcion": 22,
+      "partida": null,
+      "ronda": 1,
+      "numero": 4,
+      "valor": 2150,
+      "penalizado": false,
+      "nulo": false,
+      "registrado_por": "Daniela Igor Paredes",
+      "registrado_en": "2026-12-10T11:20:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.intento",
+    "pk": 35,
+    "fields": {
+      "inscripcion": 22,
+      "partida": null,
+      "ronda": 1,
+      "numero": 5,
+      "valor": 2190,
+      "penalizado": false,
+      "nulo": false,
+      "registrado_por": "Daniela Igor Paredes",
+      "registrado_en": "2026-12-10T11:20:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.intento",
+    "pk": 36,
+    "fields": {
+      "inscripcion": 23,
+      "partida": null,
+      "ronda": 1,
+      "numero": 1,
+      "valor": 1890,
+      "penalizado": false,
+      "nulo": false,
+      "registrado_por": "Daniela Igor Paredes",
+      "registrado_en": "2026-12-10T11:25:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.intento",
+    "pk": 37,
+    "fields": {
+      "inscripcion": 23,
+      "partida": null,
+      "ronda": 1,
+      "numero": 2,
+      "valor": 1830,
+      "penalizado": false,
+      "nulo": false,
+      "registrado_por": "Daniela Igor Paredes",
+      "registrado_en": "2026-12-10T11:25:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.intento",
+    "pk": 38,
+    "fields": {
+      "inscripcion": 23,
+      "partida": null,
+      "ronda": 1,
+      "numero": 3,
+      "valor": 1905,
+      "penalizado": false,
+      "nulo": false,
+      "registrado_por": "Daniela Igor Paredes",
+      "registrado_en": "2026-12-10T11:25:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.intento",
+    "pk": 39,
+    "fields": {
+      "inscripcion": 23,
+      "partida": null,
+      "ronda": 1,
+      "numero": 4,
+      "valor": 1780,
+      "penalizado": false,
+      "nulo": false,
+      "registrado_por": "Daniela Igor Paredes",
+      "registrado_en": "2026-12-10T11:25:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.intento",
+    "pk": 40,
+    "fields": {
+      "inscripcion": 23,
+      "partida": null,
+      "ronda": 1,
+      "numero": 5,
+      "valor": 1855,
+      "penalizado": false,
+      "nulo": false,
+      "registrado_por": "Daniela Igor Paredes",
+      "registrado_en": "2026-12-10T11:25:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.intento",
+    "pk": 41,
+    "fields": {
+      "inscripcion": 20,
+      "partida": null,
+      "ronda": 1,
+      "numero": 1,
+      "valor": 1990,
+      "penalizado": false,
+      "nulo": false,
+      "registrado_por": "Daniela Igor Paredes",
+      "registrado_en": "2026-12-10T11:30:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.intento",
+    "pk": 42,
+    "fields": {
+      "inscripcion": 20,
+      "partida": null,
+      "ronda": 1,
+      "numero": 2,
+      "valor": 2050,
+      "penalizado": false,
+      "nulo": false,
+      "registrado_por": "Daniela Igor Paredes",
+      "registrado_en": "2026-12-10T11:30:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.intento",
+    "pk": 43,
+    "fields": {
+      "inscripcion": 20,
+      "partida": null,
+      "ronda": 1,
+      "numero": 3,
+      "valor": 1940,
+      "penalizado": false,
+      "nulo": false,
+      "registrado_por": "Daniela Igor Paredes",
+      "registrado_en": "2026-12-10T11:30:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.intento",
+    "pk": 44,
+    "fields": {
+      "inscripcion": 21,
+      "partida": null,
+      "ronda": 1,
+      "numero": 1,
+      "valor": 1760,
+      "penalizado": false,
+      "nulo": false,
+      "registrado_por": "Daniela Igor Paredes",
+      "registrado_en": "2026-12-10T11:35:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.intento",
+    "pk": 45,
+    "fields": {
+      "inscripcion": 21,
+      "partida": null,
+      "ronda": 1,
+      "numero": 2,
+      "valor": 1690,
+      "penalizado": false,
+      "nulo": false,
+      "registrado_por": "Daniela Igor Paredes",
+      "registrado_en": "2026-12-10T11:35:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.intento",
+    "pk": 46,
+    "fields": {
+      "inscripcion": 21,
+      "partida": null,
+      "ronda": 1,
+      "numero": 3,
+      "valor": 1720,
+      "penalizado": false,
+      "nulo": false,
+      "registrado_por": "Daniela Igor Paredes",
+      "registrado_en": "2026-12-10T11:35:00-03:00"
+    }
+  },
+  {
+    "model": "torneos.pantalla",
+    "pk": 1,
+    "fields": {
+      "nombre": "Pantalla 00",
+      "tipo": "evento",
+      "espacio": null,
+      "torneo": null,
+      "evento": 4,
+      "orden": 1,
+      "activa": true,
+      "ultima_conexion": null
+    }
+  },
+  {
+    "model": "torneos.pantalla",
+    "pk": 2,
+    "fields": {
+      "nombre": "Pantalla 01",
+      "tipo": "mesa",
+      "espacio": 1,
+      "torneo": null,
+      "evento": null,
+      "orden": 2,
+      "activa": true,
+      "ultima_conexion": null
+    }
+  },
+  {
+    "model": "torneos.pantalla",
+    "pk": 3,
+    "fields": {
+      "nombre": "Pantalla 02",
+      "tipo": "mesa",
+      "espacio": 7,
+      "torneo": null,
+      "evento": null,
+      "orden": 3,
+      "activa": true,
+      "ultima_conexion": null
+    }
+  },
+  {
+    "model": "torneos.pantalla",
+    "pk": 4,
+    "fields": {
+      "nombre": "Pantalla 03",
+      "tipo": "juego",
+      "espacio": null,
+      "torneo": 1,
+      "evento": null,
+      "orden": 4,
+      "activa": true,
+      "ultima_conexion": null
+    }
+  },
+  {
+    "model": "torneos.pantalla",
+    "pk": 5,
+    "fields": {
+      "nombre": "Pantalla 04",
+      "tipo": "juego",
+      "espacio": null,
+      "torneo": 4,
+      "evento": null,
+      "orden": 5,
+      "activa": true,
+      "ultima_conexion": null
+    }
+  },
+  {
+    "model": "torneos.pantalla",
+    "pk": 6,
+    "fields": {
+      "nombre": "Pantalla 05",
+      "tipo": "sin_asignar",
+      "espacio": null,
+      "torneo": null,
+      "evento": null,
+      "orden": 6,
+      "activa": true,
+      "ultima_conexion": null
+    }
+  }
+]

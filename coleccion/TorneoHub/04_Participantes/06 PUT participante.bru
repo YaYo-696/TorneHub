@@ -1,0 +1,34 @@
+meta {
+  name: PUT participante
+  type: http
+  seq: 6
+}
+
+put {
+  url: {{baseUrl}}/participantes/{{participanteCrud}}/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "nombre_completo": "Participante CRUD Bruno (PUT)",
+    "rut": "{{participanteCrudRut}}",
+    "correo": "{{participanteCrudCorreo}}",
+    "rol": "juez",
+    "carrera": "Docente",
+    "alias": "",
+    "telefono": "",
+    "activo": true
+  }
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("ahora es juez", function () {
+    expect(res.getBody().rol).to.equal("juez");
+  });
+}

@@ -1,0 +1,17 @@
+meta {
+  name: Limpieza borrar jugador A
+  type: http
+  seq: 15
+}
+
+delete {
+  url: {{baseUrl}}/participantes/{{parA}}/
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 204", function () {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

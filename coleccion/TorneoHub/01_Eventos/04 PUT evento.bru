@@ -1,0 +1,32 @@
+meta {
+  name: PUT evento
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{baseUrl}}/eventos/{{eventoId}}/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "nombre": "Evento de prueba Bruno (PUT)",
+    "sede": "INACAP Puerto Montt",
+    "fecha_inicio": "2027-03-01T09:00:00-03:00",
+    "fecha_fin": "2027-03-01T19:00:00-03:00",
+    "descripcion": "Editado con PUT",
+    "estado": "planificado"
+  }
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("cambió el nombre", function () {
+    expect(res.getBody().nombre).to.equal("Evento de prueba Bruno (PUT)");
+  });
+}

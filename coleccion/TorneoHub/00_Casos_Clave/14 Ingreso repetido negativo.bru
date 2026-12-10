@@ -1,0 +1,23 @@
+meta {
+  name: 14 Ingreso repetido (negativo)
+  type: http
+  seq: 14
+}
+
+post {
+  url: {{baseUrl}}/eventos/4/registrar_ingreso/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "participante": {{participanteId}}
+  }
+}
+
+tests {
+  test("responde 400", function () {
+    expect(res.getStatus()).to.equal(400);
+  });
+}

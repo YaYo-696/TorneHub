@@ -11,8 +11,11 @@ get {
 }
 
 tests {
-  test("GET /torneos/ responde 200 con un arreglo", function () {
+  test("responde 200", function () {
     expect(res.getStatus()).to.equal(200);
+  });
+
+  test("devuelve un arreglo", function () {
     expect(res.getBody()).to.be.an("array");
   });
 }

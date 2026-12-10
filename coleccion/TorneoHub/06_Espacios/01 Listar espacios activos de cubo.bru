@@ -1,0 +1,21 @@
+meta {
+  name: Listar espacios activos de cubo
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/espacios/?activo=true&disciplina=5
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("todos aceptan Cubo 3x3", function () {
+    res.getBody().forEach((e) => expect(e.disciplinas).to.include(5));
+  });
+}

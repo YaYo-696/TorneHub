@@ -1,0 +1,27 @@
+meta {
+  name: Registrar sin nombre (negativo)
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/pantallas/registrar/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "nombre": "  "
+  }
+}
+
+tests {
+  test("responde 400", function () {
+    expect(res.getStatus()).to.equal(400);
+  });
+
+  test("error en nombre", function () {
+    expect(res.getBody()).to.have.property("nombre");
+  });
+}

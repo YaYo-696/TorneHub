@@ -1,0 +1,17 @@
+meta {
+  name: 15 Limpieza borrar inscripcion
+  type: http
+  seq: 15
+}
+
+delete {
+  url: {{baseUrl}}/inscripciones/{{inscripcionId}}/
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 204", function () {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

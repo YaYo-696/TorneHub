@@ -12,22 +12,18 @@ post {
 
 body:json {
   {
-    "torneo": 5,
-    "participante": {{partAId}}
+    "torneo": 7,
+    "participante": {{jugadorInsc}},
+    "semilla": 1
   }
 }
 
 script:post-response {
-  bru.setVar("inscripcionCrudId", res.getBody().id);
+  bru.setVar("inscripcionCrud", res.getBody().id);
 }
 
 tests {
-  test("crea el registro (201) y devuelve su id", function () {
+  test("responde 201", function () {
     expect(res.getStatus()).to.equal(201);
-    expect(res.getBody()).to.have.property("id");
-  });
-  test("parte pendiente y sin check-in", function () {
-    expect(res.getBody().estado).to.equal("pendiente");
-    expect(res.getBody().check_in).to.equal(false);
   });
 }

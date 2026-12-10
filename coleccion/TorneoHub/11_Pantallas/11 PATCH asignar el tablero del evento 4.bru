@@ -1,0 +1,24 @@
+meta {
+  name: PATCH asignar el tablero del evento 4
+  type: http
+  seq: 11
+}
+
+patch {
+  url: {{baseUrl}}/pantallas/{{pantallaId}}/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "tipo": "evento",
+    "evento": 4
+  }
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

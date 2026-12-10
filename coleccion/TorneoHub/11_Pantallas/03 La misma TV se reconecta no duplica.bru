@@ -1,0 +1,27 @@
+meta {
+  name: La misma TV se reconecta (no duplica)
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/pantallas/registrar/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "nombre": "tv bruno {{sufijo}}"
+  }
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("es la misma pantalla", function () {
+    expect(res.getBody().id).to.equal(Number(bru.getVar("pantallaId")));
+  });
+}

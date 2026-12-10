@@ -1,0 +1,27 @@
+meta {
+  name: Mesa sin elegir mesa (negativo)
+  type: http
+  seq: 13
+}
+
+patch {
+  url: {{baseUrl}}/pantallas/{{pantallaId}}/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "tipo": "mesa"
+  }
+}
+
+tests {
+  test("responde 400", function () {
+    expect(res.getStatus()).to.equal(400);
+  });
+
+  test("error en espacio", function () {
+    expect(res.getBody()).to.have.property("espacio");
+  });
+}

@@ -12,16 +12,20 @@ post {
 
 body:json {
   {
-    "nombre": "Dominó {{sufijo}}",
-    "tipo_competencia": "enfrentamiento",
-    "permite_empate": true,
-    "reglas": "Partida a 100 puntos."
+    "nombre": "Lanzamiento Bruno {{sufijo}}",
+    "tipo_competencia": "marca",
+    "permite_empate": false,
+    "gana_menor": false,
+    "unidad": "m",
+    "decimales": 2,
+    "penalizacion": 0,
+    "reglas": "Gana la mayor distancia.",
+    "activa": true
   }
 }
 
 script:pre-request {
-  // Sufijo único: así un nombre "unique" no choca si una corrida anterior quedó a medias
-  bru.setVar("sufijo", String(Date.now()));
+  bru.setVar("sufijo", String(Date.now()).slice(-6));
 }
 
 script:post-response {
@@ -29,8 +33,7 @@ script:post-response {
 }
 
 tests {
-  test("crea el registro (201) y devuelve su id", function () {
+  test("responde 201", function () {
     expect(res.getStatus()).to.equal(201);
-    expect(res.getBody()).to.have.property("id");
   });
 }

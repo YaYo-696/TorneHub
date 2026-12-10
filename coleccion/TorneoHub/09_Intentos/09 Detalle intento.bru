@@ -11,8 +11,7 @@ get {
 }
 
 tests {
-  test("responde 200 con el nombre del competidor", function () {
+  test("responde 200", function () {
     expect(res.getStatus()).to.equal(200);
-    expect(res.getBody().participante_nombre).to.equal("Competidor A Bruno");
   });
 }

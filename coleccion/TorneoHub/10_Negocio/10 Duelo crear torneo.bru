@@ -1,0 +1,33 @@
+meta {
+  name: Duelo crear torneo
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{baseUrl}}/torneos/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "evento": 4,
+    "disciplina": 6,
+    "nombre": "Duelo Bruno (Mo3)",
+    "formato": "eliminacion_directa",
+    "cupo_maximo": 4,
+    "estado": "inscripciones_abiertas",
+    "intentos": 3
+  }
+}
+
+script:post-response {
+  bru.setVar("dueTorneo", res.getBody().id);
+}
+
+tests {
+  test("responde 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+}

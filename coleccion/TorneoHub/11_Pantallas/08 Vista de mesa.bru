@@ -1,0 +1,23 @@
+meta {
+  name: Vista de mesa
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{baseUrl}}/pantallas/{{pantallaId}}/vista/
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("trae la mesa y lo que viene", function () {
+    const d = res.getBody();
+    expect(d.espacio.id).to.equal(4);
+    expect(d).to.have.property("siguientes");
+  });
+}

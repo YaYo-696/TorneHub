@@ -1,13 +1,2 @@
-# Todos los archivos de texto se guardan con LF en el repo,
-# así Windows (torre) y Arch (notebook) no se pelean por CRLF/LF.
 * text=auto eol=lf
-
-# Binarios: que git no los toque
 *.png binary
-*.jpg binary
-*.jpeg binary
-*.gif binary
-*.ico binary
-*.ttf binary
-*.woff binary
-*.woff2 binary

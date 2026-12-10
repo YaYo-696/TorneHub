@@ -1,0 +1,8 @@
+{% extends "web/base.html" %}
+{% block titulo %}Sin conexión{% endblock %}
+{% block contenido %}
+<h1>Sin conexión con el servidor</h1>
+<p class="suave">Esta pantalla no estaba guardada y el servidor de Django no responde.
+Enciéndelo con <code>python manage.py runserver 0.0.0.0:8000</code> y vuelve a cargar.</p>
+<script>document.addEventListener("DOMContentLoaded", () => { document.getElementById("banner-api").hidden = false; });</script>
+{% endblock %}

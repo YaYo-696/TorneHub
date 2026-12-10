@@ -1,0 +1,21 @@
+meta {
+  name: Tabla de puntos torneo 1
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/torneos/1/tabla/
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("cada fila trae puntos", function () {
+    res.getBody().filas.forEach((f) => expect(f).to.have.property("pts"));
+  });
+}

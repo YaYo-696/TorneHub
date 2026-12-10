@@ -1,0 +1,29 @@
+meta {
+  name: Ordenar con un id que no existe (negativo)
+  type: http
+  seq: 14
+}
+
+post {
+  url: {{baseUrl}}/pantallas/ordenar/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "orden": [
+      999999
+    ]
+  }
+}
+
+tests {
+  test("responde 400", function () {
+    expect(res.getStatus()).to.equal(400);
+  });
+
+  test("error en orden", function () {
+    expect(res.getBody()).to.have.property("orden");
+  });
+}

@@ -1,0 +1,21 @@
+meta {
+  name: Listar resultados del torneo
+  type: http
+  seq: 11
+}
+
+get {
+  url: {{baseUrl}}/resultados/?torneo={{resTorneo}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("hay uno", function () {
+    expect(res.getBody()).to.have.lengthOf(1);
+  });
+}

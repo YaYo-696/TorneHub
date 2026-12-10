@@ -1,0 +1,27 @@
+meta {
+  name: PATCH fecha_fin antes del inicio (negativo)
+  type: http
+  seq: 6
+}
+
+patch {
+  url: {{baseUrl}}/eventos/{{eventoId}}/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "fecha_fin": "2027-02-01T09:00:00-03:00"
+  }
+}
+
+tests {
+  test("responde 400", function () {
+    expect(res.getStatus()).to.equal(400);
+  });
+
+  test("error en fecha_fin", function () {
+    expect(res.getBody()).to.have.property("fecha_fin");
+  });
+}

@@ -1,0 +1,32 @@
+meta {
+  name: Preparar torneo res
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/torneos/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "evento": 4,
+    "disciplina": 1,
+    "nombre": "Resultados Bruno",
+    "formato": "por_puntos",
+    "cupo_maximo": 8,
+    "estado": "inscripciones_abiertas"
+  }
+}
+
+script:post-response {
+  bru.setVar("resTorneo", res.getBody().id);
+}
+
+tests {
+  test("responde 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+}

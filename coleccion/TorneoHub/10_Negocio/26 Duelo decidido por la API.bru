@@ -1,0 +1,22 @@
+meta {
+  name: Duelo decidido por la API
+  type: http
+  seq: 26
+}
+
+get {
+  url: {{baseUrl}}/partidas/{{duePartida}}/
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("finalizada y gana A", function () {
+    expect(res.getBody().estado).to.equal("finalizada");
+    expect(res.getBody().resultado.ganador).to.equal(Number(bru.getVar("dueInscA")));
+  });
+}

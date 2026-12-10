@@ -1,0 +1,30 @@
+meta {
+  name: 07 Mismo jugador en A y B (negativo)
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/partidas/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "torneo": 1,
+    "ronda": 2,
+    "jugador_a": 1,
+    "jugador_b": 1
+  }
+}
+
+tests {
+  test("responde 400", function () {
+    expect(res.getStatus()).to.equal(400);
+  });
+
+  test("el error viene en jugador_b", function () {
+    expect(res.getBody()).to.have.property("jugador_b");
+  });
+}

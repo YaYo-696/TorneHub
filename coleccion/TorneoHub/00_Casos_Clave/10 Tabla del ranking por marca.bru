@@ -1,0 +1,28 @@
+meta {
+  name: 10 Tabla del ranking por marca
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{baseUrl}}/torneos/4/tabla/
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("trae la regla de la marca", function () {
+    expect(res.getBody().marca).to.be.an("object");
+    expect(res.getBody().marca).to.have.property("descripcion");
+  });
+
+  test("cada fila trae su resultado", function () {
+    const filas = res.getBody().filas;
+    expect(filas).to.be.an("array").that.is.not.empty;
+    filas.forEach((f) => expect(f).to.have.property("resultado"));
+  });
+}

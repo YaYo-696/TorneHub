@@ -1,0 +1,21 @@
+meta {
+  name: Puntos tabla con medio punto
+  type: http
+  seq: 43
+}
+
+get {
+  url: {{baseUrl}}/torneos/{{ptsTorneo}}/tabla/
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("los dos suman 0.5", function () {
+    res.getBody().filas.forEach((f) => expect(f.pts).to.equal(0.5));
+  });
+}

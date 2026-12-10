@@ -1,0 +1,21 @@
+meta {
+  name: Lista del portero evento 4
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/eventos/4/asistencia/
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("solo jugadores con torneos", function () {
+    res.getBody().forEach((p) => expect(p.torneos).to.not.be.empty);
+  });
+}

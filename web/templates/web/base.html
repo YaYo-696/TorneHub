@@ -1,0 +1,40 @@
+{% load static %}<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}TorneoHub{% endblock %} · TorneoHub Campus</title>
+  <link rel="icon" href="{% static 'movil/icono-192.png' %}">
+  <link rel="stylesheet" href="{% static 'web/panel.css' %}">
+</head>
+<body>
+  <div id="banner-api" class="banner-api" hidden>
+    No hay conexión con la API. Revisa que Django esté encendido (python manage.py runserver).
+  </div>
+  <div class="layout">
+    <nav class="lateral">
+      <div class="marca">TorneoHub<small>Campus · Organización</small></div>
+      <div class="grupo">Gestión</div>
+      <a href="{% url 'web:inicio' %}" class="{% if seccion == 'inicio' %}activo{% endif %}">Inicio</a>
+      <a href="{% url 'web:crud' 'eventos' %}" class="{% if seccion == 'eventos' %}activo{% endif %}">Eventos</a>
+      <a href="{% url 'web:crud' 'torneos' %}" class="{% if seccion == 'torneos' %}activo{% endif %}">Torneos</a>
+      <a href="{% url 'web:partidas' %}" class="{% if seccion == 'partidas' %}activo{% endif %}">Partidas</a>
+      <a href="{% url 'web:crud' 'participantes' %}" class="{% if seccion == 'participantes' %}activo{% endif %}">Participantes</a>
+      <a href="{% url 'web:crud' 'disciplinas' %}" class="{% if seccion == 'disciplinas' %}activo{% endif %}">Disciplinas</a>
+      <a href="{% url 'web:crud' 'espacios' %}" class="{% if seccion == 'espacios' %}activo{% endif %}">Espacios</a>
+      <a href="{% url 'web:crud' 'pantallas' %}" class="{% if seccion == 'pantallas' %}activo{% endif %}">Pantallas</a>
+      <hr>
+      <div class="grupo">Salida</div>
+      <a class="externo" href="{% url 'web:tv' %}" target="_blank" title="Ábrelo en cada TV">Pantallas TV ↗</a>
+      <a class="externo" href="/app/" target="_blank">App móvil ↗</a>
+      <a class="externo" href="/api/" target="_blank">API navegable ↗</a>
+      <a class="externo" href="/admin/" target="_blank">Admin de Django ↗</a>
+    </nav>
+    <main class="contenido">
+      {% block contenido %}{% endblock %}
+    </main>
+  </div>
+  <script src="{% static 'comun/api.js' %}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

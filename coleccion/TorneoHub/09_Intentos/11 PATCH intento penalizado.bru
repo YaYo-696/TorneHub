@@ -1,0 +1,27 @@
+meta {
+  name: PATCH intento penalizado
+  type: http
+  seq: 11
+}
+
+patch {
+  url: {{baseUrl}}/intentos/{{intentoId}}/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "penalizado": true
+  }
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("suma la penalización", function () {
+    expect(res.getBody().texto).to.equal("15.00+");
+  });
+}

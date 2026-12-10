@@ -1,0 +1,27 @@
+meta {
+  name: PATCH decimales fuera de rango (negativo)
+  type: http
+  seq: 6
+}
+
+patch {
+  url: {{baseUrl}}/disciplinas/{{disciplinaId}}/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "decimales": 5
+  }
+}
+
+tests {
+  test("responde 400", function () {
+    expect(res.getStatus()).to.equal(400);
+  });
+
+  test("error en decimales", function () {
+    expect(res.getBody()).to.have.property("decimales");
+  });
+}

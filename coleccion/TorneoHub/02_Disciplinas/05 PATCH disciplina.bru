@@ -1,0 +1,27 @@
+meta {
+  name: PATCH disciplina
+  type: http
+  seq: 5
+}
+
+patch {
+  url: {{baseUrl}}/disciplinas/{{disciplinaId}}/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "decimales": 1
+  }
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("cambió los decimales", function () {
+    expect(res.getBody().decimales).to.equal(1);
+  });
+}

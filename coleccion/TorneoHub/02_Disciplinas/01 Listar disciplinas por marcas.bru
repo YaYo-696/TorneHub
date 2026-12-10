@@ -1,0 +1,21 @@
+meta {
+  name: Listar disciplinas por marcas
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/disciplinas/?tipo=marca
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("solo trae disciplinas por marcas", function () {
+    res.getBody().forEach((d) => expect(d.tipo_competencia).to.equal("marca"));
+  });
+}

@@ -1,0 +1,30 @@
+{% load static %}<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#17202b">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="TorneoHub">
+  <title>TorneoHub</title>
+  <link rel="manifest" href="{% url 'movil:manifest' %}">
+  <link rel="icon" href="{% static 'movil/icono-192.png' %}">
+  <link rel="apple-touch-icon" href="{% static 'movil/icono-192.png' %}">
+  <link rel="stylesheet" href="{% static 'movil/app.css' %}">
+</head>
+<body>
+  <div id="banner-api" class="sin-conexion" hidden>Sin conexión con el servidor. Reintentando…</div>
+  <header id="barra" hidden>
+    <div>
+      <div class="rol" id="barra-rol"></div>
+      <div class="nombre" id="barra-nombre"></div>
+    </div>
+    <button id="boton-salir" class="salir">Salir</button>
+  </header>
+  <main id="vista"></main>
+  <div id="capa" class="capa" hidden></div>
+  <script src="{% static 'comun/api.js' %}"></script>
+  <script src="{% static 'movil/app.js' %}"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{% extends "web/base.html" %}
+{% load static %}
+{% block titulo %}Inicio{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <div>
+    <h1>TorneoHub Campus</h1>
+    <div class="suave">Gestor de jornadas con varios torneos en paralelo · INACAP Puerto Montt</div>
+  </div>
+</div>
+<div id="en-curso"></div>
+<h2>Todos los eventos</h2>
+<div class="tabla-envoltura"><table id="tabla-eventos"></table></div>
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'web/inicio.js' %}"></script>
+{% endblock %}

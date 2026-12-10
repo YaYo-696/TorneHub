@@ -1,0 +1,21 @@
+{% extends "web/base.html" %}
+{% load static %}
+{% block titulo %}Partidas{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <div>
+    <h1>Partidas</h1>
+    <div class="suave">Asigna mesas y avanza los estados: pendiente → llamada → en juego → finalizada (con el resultado).</div>
+  </div>
+  <a class="boton" id="enlace-tablero" target="_blank" href="#">Abrir tablero</a>
+</div>
+<div class="filtros">
+  <div style="min-width:260px"><label for="f-evento">Evento</label><select id="f-evento"></select></div>
+  <div style="min-width:260px"><label for="f-torneo">Torneo</label><select id="f-torneo"><option value="">Todos</option></select></div>
+</div>
+<div class="kanban" id="kanban"></div>
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'web/partidas_ui.js' %}"></script>
+<script src="{% static 'web/partidas.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,32 @@
+meta {
+  name: PUT resultado
+  type: http
+  seq: 13
+}
+
+put {
+  url: {{baseUrl}}/resultados/{{resultadoId}}/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "partida": {{resPartida}},
+    "ganador": {{resInscB}},
+    "puntaje_a": 0,
+    "puntaje_b": 1,
+    "registrado_por": "Juez Bruno",
+    "observaciones": "Corregido con PUT"
+  }
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("ahora gana B", function () {
+    expect(res.getBody().ganador).to.equal(Number(bru.getVar("resInscB")));
+  });
+}

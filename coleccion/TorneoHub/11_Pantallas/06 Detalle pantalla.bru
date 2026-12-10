@@ -1,0 +1,17 @@
+meta {
+  name: Detalle pantalla
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/pantallas/{{pantallaId}}/
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

@@ -1,0 +1,33 @@
+{% extends "web/base.html" %}
+{% load static %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <div>
+    <h1>{{ titulo }}</h1>
+    <div class="suave" id="descripcion"></div>
+  </div>
+  <button class="primario" id="boton-nuevo">+ Nuevo</button>
+</div>
+<div class="filtros" id="filtros"></div>
+<div class="tabla-envoltura"><table id="tabla"></table></div>
+
+<dialog id="dialogo">
+  <form id="formulario" method="dialog" novalidate>
+    <div class="dialogo-cuerpo">
+      <h2 id="dialogo-titulo"></h2>
+      <div id="error-general" class="error-form" hidden></div>
+      <div id="campos"></div>
+    </div>
+    <div class="dialogo-pie">
+      <button type="button" id="boton-cancelar">Cancelar</button>
+      <button type="submit" class="primario" id="boton-guardar">Guardar</button>
+    </div>
+  </form>
+</dialog>
+{% endblock %}
+{% block scripts %}
+<script>const RECURSO = "{{ recurso }}";</script>
+<script src="{% static 'web/recursos.js' %}"></script>
+<script src="{% static 'web/crud.js' %}"></script>
+{% endblock %}

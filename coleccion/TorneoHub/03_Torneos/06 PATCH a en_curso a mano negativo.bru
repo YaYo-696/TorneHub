@@ -1,0 +1,27 @@
+meta {
+  name: PATCH a en_curso a mano (negativo)
+  type: http
+  seq: 6
+}
+
+patch {
+  url: {{baseUrl}}/torneos/{{torneoId}}/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "estado": "en_curso"
+  }
+}
+
+tests {
+  test("responde 400", function () {
+    expect(res.getStatus()).to.equal(400);
+  });
+
+  test("error en estado", function () {
+    expect(res.getBody()).to.have.property("estado");
+  });
+}

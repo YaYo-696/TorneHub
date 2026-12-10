@@ -11,8 +11,11 @@ get {
 }
 
 tests {
-  test("responde 200 con la disciplina creada", function () {
+  test("responde 200", function () {
     expect(res.getStatus()).to.equal(200);
-    expect(res.getBody().tipo_competencia).to.equal("enfrentamiento");
+  });
+
+  test("gana la mayor", function () {
+    expect(res.getBody().gana_menor).to.equal(false);
   });
 }

@@ -13,15 +13,19 @@ post {
 body:json {
   {
     "nombre": "Mesa Bruno {{sufijo}}",
-    "ubicacion": "Sala de pruebas",
+    "ubicacion": "Sala de prueba",
     "tipo": "Mesa",
-    "disciplinas": [1, 2]
+    "activo": true,
+    "observaciones": "",
+    "disciplinas": [
+      1,
+      2
+    ]
   }
 }
 
 script:pre-request {
-  // Sufijo único: así un nombre "unique" no choca si una corrida anterior quedó a medias
-  bru.setVar("sufijo", String(Date.now()));
+  bru.setVar("sufijo", String(Date.now()).slice(-6));
 }
 
 script:post-response {
@@ -29,8 +33,7 @@ script:post-response {
 }
 
 tests {
-  test("crea el registro (201) y devuelve su id", function () {
+  test("responde 201", function () {
     expect(res.getStatus()).to.equal(201);
-    expect(res.getBody()).to.have.property("id");
   });
 }

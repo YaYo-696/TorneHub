@@ -1,0 +1,28 @@
+meta {
+  name: Duelo intento 1 de B
+  type: http
+  seq: 23
+}
+
+post {
+  url: {{baseUrl}}/intentos/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "inscripcion": {{dueInscB}},
+    "partida": {{duePartida}},
+    "ronda": 1,
+    "numero": 1,
+    "valor": 1200,
+    "registrado_por": "Juez Bruno"
+  }
+}
+
+tests {
+  test("responde 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+}

@@ -1,0 +1,21 @@
+meta {
+  name: Entrar a la app por RUT
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/participantes/por_rut/?rut=21.104.729-1
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("trae el rol", function () {
+    expect(res.getBody().rol).to.equal("jugador");
+  });
+}

@@ -1,0 +1,21 @@
+meta {
+  name: Duelo campeon
+  type: http
+  seq: 28
+}
+
+get {
+  url: {{baseUrl}}/torneos/{{dueTorneo}}/tabla/
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("el campeón es A", function () {
+    expect(res.getBody().campeon.inscripcion).to.equal(Number(bru.getVar("dueInscA")));
+  });
+}

@@ -1,0 +1,21 @@
+meta {
+  name: Vista de juego
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{baseUrl}}/pantallas/{{pantallaId}}/vista/
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("trae la tabla del torneo", function () {
+    expect(res.getBody().tabla.formato).to.equal("por_puntos");
+  });
+}

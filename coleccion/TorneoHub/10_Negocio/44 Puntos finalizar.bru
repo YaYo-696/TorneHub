@@ -1,0 +1,21 @@
+meta {
+  name: Puntos finalizar
+  type: http
+  seq: 44
+}
+
+post {
+  url: {{baseUrl}}/torneos/{{ptsTorneo}}/finalizar/
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("finalizado", function () {
+    expect(res.getBody().estado).to.equal("finalizado");
+  });
+}

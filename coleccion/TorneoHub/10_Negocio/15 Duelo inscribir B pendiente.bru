@@ -1,0 +1,29 @@
+meta {
+  name: Duelo inscribir B pendiente
+  type: http
+  seq: 15
+}
+
+post {
+  url: {{baseUrl}}/inscripciones/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "torneo": {{dueTorneo}},
+    "participante": {{dueB}},
+    "semilla": 2
+  }
+}
+
+script:post-response {
+  bru.setVar("dueInscB", res.getBody().id);
+}
+
+tests {
+  test("responde 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+}

@@ -1,0 +1,22 @@
+meta {
+  name: Agenda del participante 1
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/participantes/1/agenda/
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("trae inscripciones y partidas", function () {
+    expect(res.getBody().inscripciones).to.be.an("array");
+    expect(res.getBody().partidas).to.be.an("array");
+  });
+}

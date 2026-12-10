@@ -1,0 +1,32 @@
+meta {
+  name: Formato por marca con disciplina por resultado (negativo)
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/torneos/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "evento": 5,
+    "disciplina": 1,
+    "nombre": "Mal configurado",
+    "formato": "por_marca",
+    "cupo_maximo": 8,
+    "clasifican_por_ronda": 2
+  }
+}
+
+tests {
+  test("responde 400", function () {
+    expect(res.getStatus()).to.equal(400);
+  });
+
+  test("error en formato", function () {
+    expect(res.getBody()).to.have.property("formato");
+  });
+}

@@ -13,26 +13,30 @@ post {
 body:json {
   {
     "nombre_completo": "Participante de Prueba Bruno",
-    "rut": "{{casoRut}}",
-    "correo": "{{casoCorreo}}",
+    "rut": "{{pruebaRut}}",
+    "correo": "{{pruebaCorreo}}",
     "rol": "jugador",
     "carrera": "Ingeniería en Informática"
   }
 }
 
 script:pre-request {
-  // RUT de prueba con dígito verificador válido (módulo 11) y correo único
-  const cuerpo = String(Math.floor(10000000 + Math.random() * 80000000));
-  let suma = 0;
-  let factor = 2;
-  for (let i = cuerpo.length - 1; i >= 0; i--) {
-    suma += Number(cuerpo[i]) * factor;
-    factor = factor === 7 ? 2 : factor + 1;
+  // RUT de prueba con dígito verificador válido (rango 30-39 millones, fuera del fixture).
+  function rutDePrueba() {
+    const cuerpo = String(30000000 + Math.floor(Math.random() * 9000000));
+    let suma = 0;
+    let multiplicador = 2;
+    for (let i = cuerpo.length - 1; i >= 0; i--) {
+      suma += Number(cuerpo[i]) * multiplicador;
+      multiplicador = multiplicador === 7 ? 2 : multiplicador + 1;
+    }
+    const resto = 11 - (suma % 11);
+    const dv = resto === 11 ? "0" : resto === 10 ? "K" : String(resto);
+    return { rut: cuerpo + "-" + dv, cuerpo };
   }
-  const resto = 11 - (suma % 11);
-  const dv = resto === 11 ? "0" : resto === 10 ? "K" : String(resto);
-  bru.setVar("casoRut", cuerpo + "-" + dv);
-  bru.setVar("casoCorreo", "bruno." + Date.now() + "." + Math.floor(Math.random() * 1000) + "@test.cl");
+  const nuevo = rutDePrueba();
+  bru.setVar("pruebaRut", nuevo.rut);
+  bru.setVar("pruebaCorreo", "prueba" + nuevo.cuerpo + "@demo.cl");
 }
 
 script:post-response {
@@ -40,8 +44,11 @@ script:post-response {
 }
 
 tests {
-  test("POST válido responde 201 y trae id", function () {
+  test("responde 201", function () {
     expect(res.getStatus()).to.equal(201);
+  });
+
+  test("trae id y rol jugador", function () {
     expect(res.getBody()).to.have.property("id");
     expect(res.getBody().rol).to.equal("jugador");
   });

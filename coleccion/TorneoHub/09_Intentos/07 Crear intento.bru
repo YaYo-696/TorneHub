@@ -1,0 +1,35 @@
+meta {
+  name: Crear intento
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/intentos/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "inscripcion": {{intInscA}},
+    "ronda": 1,
+    "numero": 1,
+    "valor": 1234,
+    "registrado_por": "Juez Bruno"
+  }
+}
+
+script:post-response {
+  bru.setVar("intentoId", res.getBody().id);
+}
+
+tests {
+  test("responde 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+
+  test("se lee con 2 decimales", function () {
+    expect(res.getBody().texto).to.equal("12.34");
+  });
+}

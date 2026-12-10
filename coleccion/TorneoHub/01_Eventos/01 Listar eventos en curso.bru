@@ -1,0 +1,21 @@
+meta {
+  name: Listar eventos en curso
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/eventos/?estado=en_curso
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("solo trae eventos en curso", function () {
+    res.getBody().forEach((e) => expect(e.estado).to.equal("en_curso"));
+  });
+}

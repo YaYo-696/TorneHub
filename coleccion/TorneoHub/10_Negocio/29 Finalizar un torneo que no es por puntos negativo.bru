@@ -1,0 +1,17 @@
+meta {
+  name: Finalizar un torneo que no es por puntos (negativo)
+  type: http
+  seq: 29
+}
+
+post {
+  url: {{baseUrl}}/torneos/{{dueTorneo}}/finalizar/
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 400", function () {
+    expect(res.getStatus()).to.equal(400);
+  });
+}

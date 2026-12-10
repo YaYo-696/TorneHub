@@ -1,0 +1,143 @@
+/* Panel del organizador: sobrio, legible, con navegación lateral. */
+:root {
+  --fondo: #f4f5f7;
+  --superficie: #ffffff;
+  --borde: #dde1e6;
+  --texto: #1d2733;
+  --suave: #5c6b7a;
+  --primario: #1f5f99;
+  --primario-claro: #e6effa;
+  --ok: #1f7a4d;
+  --ok-claro: #e5f4ec;
+  --alerta: #a35b00;
+  --alerta-claro: #fdf1e1;
+  --error: #b3261e;
+  --error-claro: #fbe9e7;
+  --radio: 8px;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif;
+  font-size: 15px;
+  color: var(--texto);
+  background: var(--fondo);
+}
+a { color: var(--primario); }
+h1 { font-size: 1.6rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.15rem; margin: 1.5rem 0 .6rem; }
+h3 { font-size: 1rem; margin: 1rem 0 .4rem; }
+.suave { color: var(--suave); }
+
+/* --- Banner de API caída ------------------------------------------------- */
+.banner-api {
+  position: sticky; top: 0; z-index: 50;
+  background: var(--error); color: #fff;
+  padding: .75rem 1rem; font-weight: 600; text-align: center;
+}
+
+/* --- Estructura ------------------------------------------------------------ */
+.layout { display: flex; min-height: 100vh; }
+.lateral {
+  width: 220px; flex-shrink: 0;
+  background: #17202b; color: #cfd8e3;
+  display: flex; flex-direction: column; padding: 1rem .75rem;
+  position: sticky; top: 0; height: 100vh;
+}
+.lateral .marca { font-size: 1.3rem; font-weight: 700; color: #fff; padding: .25rem .5rem 1rem; }
+.lateral .marca small { display: block; font-size: .75rem; font-weight: 400; color: #8fa1b5; letter-spacing: .08em; text-transform: uppercase; }
+.lateral a {
+  color: #cfd8e3; text-decoration: none; padding: .55rem .6rem; border-radius: 6px; margin-bottom: 2px;
+}
+.lateral a:hover { background: #243140; color: #fff; }
+.lateral a.activo { background: var(--primario); color: #fff; }
+.lateral .grupo { font-size: .7rem; text-transform: uppercase; letter-spacing: .1em; color: #6f8296; padding: .2rem .6rem .35rem; }
+.lateral hr { border: 0; border-top: 1px solid #2c3a4a; width: 100%; margin: .75rem 0; }
+.lateral .externo { font-size: .85rem; }
+.contenido { flex: 1; padding: 1.5rem 2rem 4rem; max-width: 1400px; }
+.encabezado { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+
+/* --- Tarjetas y tablas -------------------------------------------------------- */
+.tarjeta { background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio); padding: 1rem 1.25rem; margin-bottom: 1rem; }
+.rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; }
+table { width: 100%; border-collapse: collapse; background: var(--superficie); }
+th, td { text-align: left; padding: .55rem .6rem; border-bottom: 1px solid var(--borde); vertical-align: middle; }
+th { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--suave); background: #fafbfc; }
+tr:hover td { background: #fafcff; }
+td.numero, th.numero { text-align: right; font-variant-numeric: tabular-nums; }
+.vacio { padding: 2rem; text-align: center; color: var(--suave); }
+.tabla-envoltura { border: 1px solid var(--borde); border-radius: var(--radio); overflow: auto; }
+
+/* --- Etiquetas -------------------------------------------------------------------- */
+.etiqueta { display: inline-block; padding: .12rem .5rem; border-radius: 999px; font-size: .78rem; font-weight: 600; background: #eceff3; color: var(--suave); white-space: nowrap; }
+.etiqueta.jugador, .etiqueta.confirmada, .etiqueta.en_curso, .etiqueta.en_juego { background: var(--ok-claro); color: var(--ok); }
+.etiqueta.juez, .etiqueta.llamada, .etiqueta.inscripciones_abiertas { background: var(--alerta-claro); color: var(--alerta); }
+.etiqueta.portero, .etiqueta.planificado, .etiqueta.pendiente { background: var(--primario-claro); color: var(--primario); }
+.etiqueta.cancelada { background: var(--error-claro); color: var(--error); }
+
+/* --- Botones y formularios ------------------------------------------------------------ */
+button, .boton {
+  font: inherit; cursor: pointer; border: 1px solid var(--borde); background: var(--superficie); color: var(--texto);
+  padding: .45rem .85rem; border-radius: 6px; text-decoration: none; display: inline-block; line-height: 1.2;
+}
+button:hover, .boton:hover { border-color: #b7c0ca; }
+button.primario, .boton.primario { background: var(--primario); border-color: var(--primario); color: #fff; }
+button.peligro { color: var(--error); }
+button.ok { background: var(--ok); border-color: var(--ok); color: #fff; }
+button.chico { padding: .25rem .55rem; font-size: .85rem; }
+button:disabled { opacity: .55; cursor: not-allowed; }
+.acciones { display: flex; gap: .4rem; flex-wrap: wrap; align-items: center; }
+
+input, select, textarea {
+  font: inherit; padding: .45rem .55rem; border: 1px solid var(--borde); border-radius: 6px; background: #fff; width: 100%;
+}
+input[type="checkbox"] { width: auto; }
+textarea { min-height: 80px; resize: vertical; }
+label { display: block; font-weight: 600; font-size: .88rem; margin-bottom: .2rem; }
+.campo { margin-bottom: .8rem; }
+.campo .ayuda { font-size: .8rem; color: var(--suave); font-weight: 400; }
+.campo .error, .error-form { color: var(--error); font-size: .85rem; display: block; margin-top: .2rem; }
+.campo.con-error input, .campo.con-error select, .campo.con-error textarea { border-color: var(--error); }
+.casilla { display: flex; align-items: center; gap: .45rem; font-weight: 600; }
+.multi { display: flex; flex-wrap: wrap; gap: .3rem 1rem; }
+.multi label { font-weight: 400; display: flex; gap: .35rem; align-items: center; }
+.filtros { display: flex; gap: .6rem; flex-wrap: wrap; margin-bottom: 1rem; align-items: flex-end; }
+.filtros > div { min-width: 160px; }
+.error-form { background: var(--error-claro); padding: .5rem .75rem; border-radius: 6px; margin-bottom: .8rem; }
+
+dialog { border: 0; border-radius: 10px; padding: 0; width: min(560px, 94vw); box-shadow: 0 20px 50px rgba(0,0,0,.25); }
+dialog::backdrop { background: rgba(15, 23, 32, .45); }
+dialog .dialogo-cuerpo { padding: 1.25rem 1.5rem; max-height: 75vh; overflow: auto; }
+dialog .dialogo-pie { padding: .8rem 1.5rem; border-top: 1px solid var(--borde); display: flex; justify-content: flex-end; gap: .5rem; background: #fafbfc; }
+dialog h2 { margin-top: 0; }
+
+/* --- Kanban y partidas ---------------------------------------------------------------------- */
+.kanban { display: grid; grid-template-columns: repeat(4, minmax(230px, 1fr)); gap: 1rem; align-items: start; }
+.columna { background: #e9ecf0; border-radius: var(--radio); padding: .6rem; min-height: 200px; }
+.columna > h3 { margin: .2rem .3rem .6rem; display: flex; justify-content: space-between; }
+.partida { background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio); padding: .7rem .8rem; margin-bottom: .6rem; }
+.partida .cabeza { font-size: .78rem; color: var(--suave); display: flex; justify-content: space-between; gap: .5rem; }
+.partida .vs { font-weight: 600; margin: .35rem 0; line-height: 1.35; }
+.partida .vs .ganador { color: var(--ok); }
+.partida .vs small { color: var(--suave); font-weight: 400; }
+.partida .marcas { font-size: .85rem; color: var(--suave); margin: .2rem 0 .4rem; }
+.partida select { padding: .25rem .4rem; font-size: .85rem; }
+.partida .acciones { margin-top: .45rem; }
+.partida.llamada { border-left: 4px solid var(--alerta); }
+.partida.en_juego { border-left: 4px solid var(--ok); }
+
+.cuadro { display: flex; gap: 1.25rem; overflow-x: auto; padding-bottom: .5rem; }
+.cuadro .ronda { min-width: 250px; }
+.cuadro .ronda h3 { margin-top: 0; }
+
+.campeon { background: linear-gradient(90deg, #fff6d6, #fffdf4); border: 1px solid #f0d77a; border-radius: var(--radio); padding: .8rem 1rem; font-weight: 600; margin-bottom: 1rem; }
+.intento-celda { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tachado { text-decoration: line-through; color: var(--suave); }
+
+/* --- Avisos -------------------------------------------------------------------------------------- */
+#avisos { position: fixed; right: 1rem; bottom: 1rem; display: flex; flex-direction: column; gap: .5rem; z-index: 60; }
+.aviso { background: #17202b; color: #fff; padding: .7rem 1rem; border-radius: 8px; max-width: 420px; box-shadow: 0 8px 20px rgba(0,0,0,.2); }
+.aviso-error { background: var(--error); }
+.aviso-ok { background: var(--ok); }

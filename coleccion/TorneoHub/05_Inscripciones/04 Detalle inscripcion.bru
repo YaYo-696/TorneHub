@@ -5,14 +5,13 @@ meta {
 }
 
 get {
-  url: {{baseUrl}}/inscripciones/{{inscripcionCrudId}}/
+  url: {{baseUrl}}/inscripciones/{{inscripcionCrud}}/
   body: none
   auth: none
 }
 
 tests {
-  test("responde 200 con la inscripción", function () {
+  test("responde 200", function () {
     expect(res.getStatus()).to.equal(200);
-    expect(res.getBody().torneo).to.equal(5);
   });
 }

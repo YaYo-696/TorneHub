@@ -1,0 +1,36 @@
+meta {
+  name: PUT espacio
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{baseUrl}}/espacios/{{espacioId}}/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "nombre": "Mesa Bruno {{sufijo}} (PUT)",
+    "ubicacion": "Sala 2",
+    "tipo": "Mesa",
+    "activo": true,
+    "observaciones": "Editada",
+    "disciplinas": [
+      1,
+      2,
+      4
+    ]
+  }
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("acepta 3 disciplinas", function () {
+    expect(res.getBody().disciplinas).to.have.lengthOf(3);
+  });
+}

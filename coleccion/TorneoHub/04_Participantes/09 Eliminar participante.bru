@@ -1,0 +1,17 @@
+meta {
+  name: Eliminar participante
+  type: http
+  seq: 9
+}
+
+delete {
+  url: {{baseUrl}}/participantes/{{participanteCrud}}/
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 204", function () {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

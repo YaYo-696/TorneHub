@@ -1,0 +1,22 @@
+meta {
+  name: Vista sin asignar
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/pantallas/{{pantallaId}}/vista/
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("espera asignación y queda encendida", function () {
+    expect(res.getBody().sin_asignar).to.equal(true);
+    expect(res.getBody().pantalla.en_linea).to.equal(true);
+  });
+}

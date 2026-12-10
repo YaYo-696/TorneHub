@@ -1,0 +1,27 @@
+meta {
+  name: PATCH sin disciplinas (negativo)
+  type: http
+  seq: 6
+}
+
+patch {
+  url: {{baseUrl}}/espacios/{{espacioId}}/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "disciplinas": []
+  }
+}
+
+tests {
+  test("responde 400", function () {
+    expect(res.getStatus()).to.equal(400);
+  });
+
+  test("error en disciplinas", function () {
+    expect(res.getBody()).to.have.property("disciplinas");
+  });
+}

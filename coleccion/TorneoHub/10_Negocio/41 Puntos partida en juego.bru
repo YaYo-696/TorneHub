@@ -1,0 +1,23 @@
+meta {
+  name: Puntos partida en juego
+  type: http
+  seq: 41
+}
+
+patch {
+  url: {{baseUrl}}/partidas/{{ptsPartida}}/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "estado": "en_juego"
+  }
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

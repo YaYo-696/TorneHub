@@ -1,0 +1,22 @@
+meta {
+  name: Iniciar torneo
+  type: http
+  seq: 38
+}
+
+post {
+  url: {{baseUrl}}/torneos/{{ptsTorneo}}/iniciar/
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("queda en curso en la ronda 1", function () {
+    expect(res.getBody().estado).to.equal("en_curso");
+    expect(res.getBody().ronda_actual).to.equal(1);
+  });
+}

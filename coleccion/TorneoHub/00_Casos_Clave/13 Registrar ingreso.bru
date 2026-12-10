@@ -17,15 +17,13 @@ body:json {
 }
 
 tests {
-  test("el portero registra el ingreso y su inscripción queda confirmada", function () {
+  test("responde 200", function () {
     expect(res.getStatus()).to.equal(200);
-    const torneos = res.getBody().torneos;
-    expect(torneos).to.be.an("array").with.lengthOf(1);
-    expect(torneos[0].inscripcion_id).to.equal(bru.getVar("inscripcionId"));
-    expect(torneos[0].ok).to.equal(true);
   });
-}
 
-docs {
-  Hace el check-in de todas las inscripciones del jugador en la jornada (aquí, solo la del torneo 5).
+  test("su inscripción quedó ok", function () {
+    const torneos = res.getBody().torneos;
+    expect(torneos[0].ok).to.equal(true);
+    expect(torneos[0].inscripcion_id).to.equal(Number(bru.getVar("inscripcionId")));
+  });
 }

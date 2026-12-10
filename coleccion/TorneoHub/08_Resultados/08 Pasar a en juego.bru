@@ -1,0 +1,27 @@
+meta {
+  name: Pasar a en juego
+  type: http
+  seq: 8
+}
+
+patch {
+  url: {{baseUrl}}/partidas/{{resPartida}}/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "estado": "en_juego"
+  }
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("tiene hora de inicio", function () {
+    expect(res.getBody().hora_inicio).to.not.equal(null);
+  });
+}

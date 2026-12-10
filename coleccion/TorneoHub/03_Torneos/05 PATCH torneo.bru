@@ -1,0 +1,27 @@
+meta {
+  name: PATCH torneo
+  type: http
+  seq: 5
+}
+
+patch {
+  url: {{baseUrl}}/torneos/{{torneoId}}/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "cupo_maximo": 12
+  }
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("cambió el cupo", function () {
+    expect(res.getBody().cupo_maximo).to.equal(12);
+  });
+}

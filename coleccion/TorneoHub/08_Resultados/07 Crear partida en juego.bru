@@ -1,0 +1,31 @@
+meta {
+  name: Crear partida en juego
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/partidas/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "torneo": {{resTorneo}},
+    "ronda": 1,
+    "jugador_a": {{resInscA}},
+    "jugador_b": {{resInscB}},
+    "espacio": 4
+  }
+}
+
+script:post-response {
+  bru.setVar("resPartida", res.getBody().id);
+}
+
+tests {
+  test("responde 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+}

@@ -1,0 +1,33 @@
+meta {
+  name: PUT partida
+  type: http
+  seq: 10
+}
+
+put {
+  url: {{baseUrl}}/partidas/{{partidaId}}/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "torneo": {{parTorneo}},
+    "ronda": 1,
+    "jugador_a": {{parInscA}},
+    "jugador_b": {{parInscB}},
+    "espacio": 4,
+    "hora_programada": "2026-12-10T12:00:00-03:00",
+    "estado": "pendiente"
+  }
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("tiene mesa", function () {
+    expect(res.getBody().espacio).to.equal(4);
+  });
+}

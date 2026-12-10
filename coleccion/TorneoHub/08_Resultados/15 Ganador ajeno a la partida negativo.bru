@@ -1,0 +1,27 @@
+meta {
+  name: Ganador ajeno a la partida (negativo)
+  type: http
+  seq: 15
+}
+
+patch {
+  url: {{baseUrl}}/resultados/{{resultadoId}}/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "ganador": 1
+  }
+}
+
+tests {
+  test("responde 400", function () {
+    expect(res.getStatus()).to.equal(400);
+  });
+
+  test("error en ganador", function () {
+    expect(res.getBody()).to.have.property("ganador");
+  });
+}

@@ -1,0 +1,17 @@
+meta {
+  name: Eliminar partida
+  type: http
+  seq: 13
+}
+
+delete {
+  url: {{baseUrl}}/partidas/{{partidaId}}/
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 204", function () {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

@@ -1,0 +1,22 @@
+meta {
+  name: Listar pantallas activas
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/pantallas/?activa=true
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("vienen en orden", function () {
+    const o = res.getBody().map((p) => p.orden);
+    expect(o).to.deep.equal([...o].sort((a, b) => a - b));
+  });
+}

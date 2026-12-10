@@ -1,0 +1,31 @@
+meta {
+  name: Puntos crear partida
+  type: http
+  seq: 39
+}
+
+post {
+  url: {{baseUrl}}/partidas/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "torneo": {{ptsTorneo}},
+    "ronda": 1,
+    "jugador_a": {{ptsInscA}},
+    "jugador_b": {{ptsInscB}},
+    "espacio": 4
+  }
+}
+
+script:post-response {
+  bru.setVar("ptsPartida", res.getBody().id);
+}
+
+tests {
+  test("responde 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+}

@@ -1,0 +1,28 @@
+{% load static %}<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pantalla · TorneoHub Campus</title>
+  <link rel="icon" href="{% static 'movil/icono-192.png' %}">
+  <link rel="stylesheet" href="{% static 'web/tablero.css' %}">
+  <link rel="stylesheet" href="{% static 'web/pantalla.css' %}">
+</head>
+<body>
+  <div id="banner-api" class="banner-api" hidden>No hay conexión con la API</div>
+  <header id="cabecera" hidden>
+    <div>
+      <div class="marca" id="p-nombre">TorneoHub Campus</div>
+      <h1 id="p-titulo">Cargando…</h1>
+      <div class="detalle" id="p-detalle"></div>
+    </div>
+    <div class="reloj" id="reloj"></div>
+  </header>
+  <div id="p-cuerpo"></div>
+  <footer id="pie"></footer>
+  <script>const PANTALLA_FIJA = {{ pantalla_id|default:"null" }};</script>
+  <script src="{% static 'comun/api.js' %}"></script>
+  <script src="{% static 'web/tablero_ui.js' %}"></script>
+  <script src="{% static 'web/tv.js' %}"></script>
+</body>
+</html>

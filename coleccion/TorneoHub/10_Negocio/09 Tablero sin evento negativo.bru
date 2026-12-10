@@ -1,0 +1,17 @@
+meta {
+  name: Tablero sin evento (negativo)
+  type: http
+  seq: 9
+}
+
+get {
+  url: {{baseUrl}}/tablero/
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 400", function () {
+    expect(res.getStatus()).to.equal(400);
+  });
+}

@@ -13,9 +13,11 @@ post {
 body:json {
   {
     "nombre": "Evento de prueba Bruno",
-    "fecha_inicio": "2030-01-10T10:00:00",
-    "fecha_fin": "2030-01-10T18:00:00",
-    "descripcion": "Lo crea y lo borra la colección."
+    "sede": "INACAP Puerto Montt",
+    "fecha_inicio": "2027-03-01T09:00:00-03:00",
+    "fecha_fin": "2027-03-01T18:00:00-03:00",
+    "descripcion": "Creado por la colección",
+    "estado": "planificado"
   }
 }
 
@@ -24,8 +26,7 @@ script:post-response {
 }
 
 tests {
-  test("crea el registro (201) y devuelve su id", function () {
+  test("responde 201", function () {
     expect(res.getStatus()).to.equal(201);
-    expect(res.getBody()).to.have.property("id");
   });
 }

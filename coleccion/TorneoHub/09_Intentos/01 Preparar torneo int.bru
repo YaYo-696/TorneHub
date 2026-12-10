@@ -1,0 +1,34 @@
+meta {
+  name: Preparar torneo int
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/torneos/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "evento": 4,
+    "disciplina": 6,
+    "nombre": "Intentos Bruno",
+    "formato": "por_marca",
+    "cupo_maximo": 8,
+    "estado": "inscripciones_abiertas",
+    "intentos": 3,
+    "clasifican_por_ronda": 1
+  }
+}
+
+script:post-response {
+  bru.setVar("intTorneo", res.getBody().id);
+}
+
+tests {
+  test("responde 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+}

@@ -1,0 +1,21 @@
+meta {
+  name: Duelo check-in A
+  type: http
+  seq: 14
+}
+
+post {
+  url: {{baseUrl}}/inscripciones/{{dueInscA}}/check_in/
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("queda confirmada", function () {
+    expect(res.getBody().estado).to.equal("confirmada");
+  });
+}

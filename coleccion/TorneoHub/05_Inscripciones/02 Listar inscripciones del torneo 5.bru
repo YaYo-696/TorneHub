@@ -10,13 +10,12 @@ get {
   auth: none
 }
 
-params:query {
-  torneo: 5
-}
-
 tests {
-  test("responde 200 con un arreglo", function () {
+  test("responde 200", function () {
     expect(res.getStatus()).to.equal(200);
-    expect(res.getBody()).to.be.an("array");
+  });
+
+  test("todas del torneo 5", function () {
+    res.getBody().forEach((i) => expect(i.torneo).to.equal(5));
   });
 }

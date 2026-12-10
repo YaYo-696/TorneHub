@@ -1,0 +1,31 @@
+meta {
+  name: Crear resultado
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/resultados/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "partida": {{resPartida}},
+    "ganador": {{resInscA}},
+    "puntaje_a": 1,
+    "puntaje_b": 0,
+    "registrado_por": "Juez Bruno"
+  }
+}
+
+script:post-response {
+  bru.setVar("resultadoId", res.getBody().id);
+}
+
+tests {
+  test("responde 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+}

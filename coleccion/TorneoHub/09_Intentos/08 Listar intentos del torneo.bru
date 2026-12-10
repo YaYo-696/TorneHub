@@ -1,0 +1,21 @@
+meta {
+  name: Listar intentos del torneo
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{baseUrl}}/intentos/?torneo={{intTorneo}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("hay uno", function () {
+    expect(res.getBody()).to.have.lengthOf(1);
+  });
+}

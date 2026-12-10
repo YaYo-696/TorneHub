@@ -11,17 +11,15 @@ get {
 }
 
 tests {
-  test("responde 200 con un arreglo y el participante de prueba todavía no ingresa", function () {
+  test("responde 200", function () {
     expect(res.getStatus()).to.equal(200);
+  });
+
+  test("el participante de prueba aparece sin ingreso", function () {
     const lista = res.getBody();
     expect(lista).to.be.an("array");
-    const fila = lista.find(function (p) { return p.id === bru.getVar("participanteId"); });
-    expect(fila).to.not.equal(undefined);
-    expect(fila.ingresado).to.equal(false);
+    const yo = lista.find((p) => p.id === Number(bru.getVar("participanteId")));
+    expect(yo).to.not.equal(undefined);
+    expect(yo.ingresado).to.equal(false);
   });
-}
-
-docs {
-  Lista de jugadores inscritos en el evento 4 (la jornada en curso) con su estado de ingreso.
-  Es la pantalla del portero en la app.
 }

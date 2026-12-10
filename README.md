@@ -1,138 +1,68 @@
 # TorneoHub Campus
 
-> Evaluación N°4 — Backend · Ingeniería Informática · INACAP sede Puerto Montt
+Evaluación N°4 de Backend · Ingeniería Informática · INACAP sede Puerto Montt.
 
 ## El problema
 
-La sede organiza seguido torneos de ajedrez, Magic, juegos de mesa, tenis de mesa y, próximamente, cubo Rubik. Varios corren el mismo día, comparten mesas y jugadores, y los resultados se centralizan a mano. Ningún sistema maneja juntos los torneos que se deciden **por resultado** (alguien gana la partida) y los que se deciden **por marcas** (tiempos, puntajes, distancias), y cada disciplina tiene sus propias reglas.
+La sede organiza seguido torneos de ajedrez, Magic, juegos de mesa, tenis de mesa y cubo Rubik. Varios se juegan el mismo día, comparten mesas y jugadores, y los resultados se juntan a mano. Ningún sistema maneja a la vez los torneos que se deciden **por resultado** (gana uno, pierde el otro o empatan) y los que se deciden **por marcas** (tiempos, puntajes o distancias). Además, cada disciplina tiene sus propias reglas.
 
 ## La solución
 
-**TorneoHub Campus** es un gestor de jornadas con varios torneos en paralelo, pensado para que la jornada **se dirija sola**:
-- El organizador la dirige desde el **centro de control** del front web: cada torneo muestra su **siguiente paso en un botón** (abrir inscripciones, iniciar, cerrar ronda) y se ven en vivo las mesas libres y la cola de partidas.
-- **La API arma los pareos y llama a las mesas sola:** al iniciar o cerrar una ronda se crean las partidas (eliminación por semillas; por puntos, sistema suizo sin revanchas) y, cuando una mesa se libera, se llama a la siguiente partida cuyos jugadores ya llegaron.
-- En la **app móvil** (una APK de Android propia), cada persona entra con su RUT (jueces y porteros, además, con un **PIN**): el portero marca el ingreso con un toque, el juez trabaja desde una sola cola y carga resultados y marcas con un teclado grande, y el jugador ve su agenda y el teléfono le **vibra** cuando lo llaman.
-- Un **tablero público** se actualiza solo en el hall: llamados, partidas en juego, próximas, resultados, rankings y campeones.
+TorneoHub Campus gestiona **jornadas con varios torneos en paralelo**:
 
-Todo pasa por una **API REST en Django + DRF**, y **solo el backend toca la base de datos**.
+- **Panel del organizador** (navegador del PC): arma eventos, disciplinas, mesas, torneos e inscripciones, y registra a cada persona con su **rol** (jugador, juez o portero).
+- **App móvil** (navegador del teléfono, instalable): cada persona entra con su RUT y solo ve las pantallas de su rol.
+  - El **portero** registra la llegada de los jugadores.
+  - El **juez** carga resultados e intentos.
+  - El **jugador** ve su agenda y su llamado a mesa.
+- **Tablero del hall** (proyector): se actualiza solo cada 5 segundos.
+- **Pantallas de TV** (una por mesa, por juego o en la entrada): cada TV abre `http://<IP>:8000/tv/` una sola vez y se registra con un nombre ("Pantalla 01"). Desde el panel → **Gestión → Pantallas** el organizador decide qué muestra cada una: una mesa, un juego (torneo) o el tablero general. La TV cambia sola, sin tocarla.
+- **API REST** (Django REST Framework): el núcleo. El panel, la app y Bruno hablan **solo** con ella.
 
-**Nada está fijo de una disciplina en particular.** Todo se configura desde cero:
-- La **disciplina** dice cómo se decide: **por resultado** (se informa quién ganó, con empate si lo permite) o **por marcas** (cada uno registra intentos). En las de marcas define si gana la marca menor o la mayor, la unidad (texto libre), los decimales y cuánto suma una penalización (0 si no tiene).
-- El **torneo** dice el formato y, si la disciplina es por marcas, cómo se calcula la marca de cada uno: cuántos intentos hace y cuántos de los mejores y de los peores se descartan antes de promediar. Lo que en cubo se llama Ao5 es "5 intentos, sin el mejor ni el peor"; Mo3 es "3 intentos sin descartes".
-- **Cualquier formato sirve para cualquier disciplina:** eliminación directa (con *bye*) y por puntos arman partidas 1 vs 1; si la disciplina es por marcas, cada partida la decide la API comparando las marcas de los dos (por ejemplo, un duelo Mo3 cuando se inscribe poca gente). El formato **por marca** es un ranking por rondas en el que clasifican los mejores.
+Hay dos formas de decidir, y ninguna disciplina viene escrita en el código:
 
-## Integrantes
+- **Por resultado:** dos jugadores; gana uno o empatan.
+- **Por marcas:** cada competidor hace intentos.
+  - La **disciplina** define cómo se mide: si gana la marca menor o la mayor, la unidad, los decimales y la penalización.
+  - El **torneo** define cómo se calcula: cuántos intentos hay y cuántos mejores y peores se descartan antes de promediar. "Ao5" equivale a 5 intentos sin el mejor ni el peor; "Mo3", a 3 intentos sin descartes.
 
-| Nombre | Qué hizo |
+Los formatos de eliminación y por puntos sirven para cualquier disciplina. Si la disciplina es por marcas, la API decide cada duelo comparando las marcas. El formato por marca es un ranking por rondas.
+
+
+## Arquitectura: todo en Django
+
+```
+Navegador del PC (panel + tablero) ─┐
+Teléfono (app web por rol)  ────────┼──HTTP + JSON──▶  API REST (DRF)  ──ORM──▶  MySQL / MariaDB
+Bruno (colección de pruebas) ───────┘
+```
+
+Un solo proyecto de Django con tres apps:
+
+| App | Qué es |
 |---|---|
-| _(completar)_ | _(completar)_ |
-| _(completar)_ | _(completar)_ |
-| _(completar)_ | _(completar)_ |
+| `torneos/` | **La API**: 10 modelos, serializers con las reglas de negocio, ViewSets, acciones, tablero y pruebas. Es la **única** parte que toca la base de datos. |
+| `web/` | Panel del organizador y tablero del hall. Las vistas solo entregan HTML, CSS y JS; los datos se piden a `/api/` con `fetch`. |
+| `movil/` | App móvil web instalable (PWA) con pantallas por rol. También usa solo `/api/`. |
+
+**Por qué así:**
+
+- La app móvil es una página web que el teléfono abre en el navegador y puede agregar a la pantalla de inicio. No hay que compilar nada, no se necesita Android Studio ni Expo, y funciona igual en Windows y en Linux. Así lo sugiere la rúbrica.
+- El panel y la app se sirven desde el mismo Django que la API (mismo origen), así que no hay problemas de CORS.
+- El panel y la app **no** consultan la base de datos: llaman a la API con `fetch`, igual que lo haría cualquier cliente externo.
+- Si Django se apaga, cada pantalla muestra **"No hay conexión con la API"** y vacía los datos (ver `web/static/comun/api.js`).
 
 ## Tecnologías
 
-| Pieza | Tecnología | Por qué |
-|---|---|---|
-| API | Python 3.12+ · Django 5.2 LTS · Django REST Framework · django-cors-headers · python-dotenv · mysqlclient | Es lo visto en clase. La versión LTS tiene soporte hasta 2028. `mysqlclient` es el driver oficial de Django. |
-| Base de datos | MySQL 8 (Windows) / MariaDB 10.6+ (Linux) | Lo pide la rúbrica. Django usa el mismo `ENGINE` para las dos. |
-| Front web | React + Vite (JavaScript), React Router, `fetch` nativo, CSS propio | Mismo modelo mental que la app: componentes, `useState`, `useEffect`. |
-| App móvil | **APK de Android** hecha con **Expo** (React Native) y Expo Router, compilada en el propio PC (sin cuentas ni nube) | Ver abajo. |
-| Colección | Bruno | Son archivos de texto dentro del repo, no pide cuenta y su CLI funciona en Windows y en Linux. |
-| Diagramas | Mermaid en `docs/` | GitHub los dibuja sin instalar nada. |
-
-**Por qué Expo:**
-- Genera una **APK propia** de Android (nombre, ícono y paquete `cl.inacap.torneohub`) con un solo script que compila en el PC, sin Android Studio, sin cuentas y sin nube.
-- Mientras se programa, se prueba al instante en el teléfono con **Expo Go**, sin compilar.
-- Funciona igual desde Windows y desde Linux.
-- Usa el mismo React que el front, así que todo el grupo puede leer los dos.
-
-Sin dependencias "mágicas": ni django-filter, ni axios, ni Redux, ni librerías de UI. Los filtros se hacen en `get_queryset()` y las peticiones con un solo wrapper de `fetch` por cliente.
-
-## Estructura del repositorio
-
-```
-.
-├── backend/              API Django + DRF
-│   ├── config/           settings.py (lee el .env), urls.py
-│   ├── torneos/          models, serializers, views, urls, excepciones, marcas, admin, tests/,
-│   │                     management/commands/cargar_demo.py
-│   ├── fixtures/datos.json
-│   ├── requirements.txt
-│   └── .env.example      solo los nombres de las variables
-├── frontend/             Front web (React + Vite): src/api.js, src/paginas/, src/componentes/
-├── movil/                App Android (APK, con Expo): src/app/ (entrada por RUT + pantallas por rol), src/api.js,
-│                         src/servidor.js, app.json, generar_apk.sh
-├── coleccion/TorneoHub/  Colección de Bruno (193 peticiones)
-├── docs/                 arquitectura.md · modelo-datos.md · defensa.md
-└── README.md
-```
-
-## Documentación
-
-- [`docs/arquitectura.md`](docs/arquitectura.md): diagrama de componentes (front web → API ← app móvil; API → MySQL; Bruno → API), capas del backend y flujo de la demo.
-- [`docs/modelo-datos.md`](docs/modelo-datos.md): diagrama entidad-relación de los 9 modelos y por qué cada `on_delete`.
-- [`docs/defensa.md`](docs/defensa.md): banco de preguntas de la rúbrica respondido con archivo y línea, guion de la demo de 5 minutos y checklist de entrega.
-
----
-
-## Actualizar desde la versión anterior
-
-Si ya tenían el proyecto instalado antes del rediseño, una sola vez (desde la raíz del repo, con el venv activo):
-
-| PowerShell | bash |
-|---|---|
-| `python limpiar_obsoletos.py` | `python3 limpiar_obsoletos.py` |
-
-Borra los archivos que dejaron de usarse (pantallas viejas de la app y peticiones renumeradas de Bruno). Después, en `backend/`: `python manage.py migrate` (aplica la migración `0003`: despacho automático, rondas y PIN) y `python manage.py cargar_demo`. La APK se genera con `bash movil/generar_apk.sh`.
-
----
-
-## Levantar todo con un comando
-
-Con el proyecto ya instalado (pasos 0 a 3 de la instalación), todo se levanta desde la raíz del repo:
-
-| PowerShell | bash |
-|---|---|
-| `python iniciar.py` | `python3 iniciar.py` |
-
-El script `iniciar.py` hace esto:
-1. Detecta la **IP del PC** y la escribe en `backend/.env` (`ALLOWED_HOSTS`), en `movil/src/config.js` y en el entorno `Red` de Bruno.
-2. Revisa la conexión a MySQL y aplica las migraciones pendientes.
-3. Instala las dependencias del front y de la app si faltan.
-4. Levanta **Django** (`0.0.0.0:8000`) y el **front** (`localhost:5173`) en segundo plano, con sus registros en `logs/`.
-5. Abre en el navegador el panel y el tablero del evento en curso.
-6. Muestra la IP que hay que escribir en la APK (**Servidor → Cambiar**). Con `--expo`, levanta además Expo para desarrollar con Expo Go.
-
-**Ctrl+C detiene todo.**
-
-| Opción | Para qué |
-|---|---|
-| `--demo` | Recarga antes los datos de demostración (`cargar_demo`). Úsalo el día de la presentación. |
-| `--expo` | Levanta además Expo (desarrollo de la app con Expo Go, sin compilar la APK). |
-| `--sin-navegador` | No abre pestañas. |
-| `--sin-ip` | No toca la IP en los archivos de configuración. |
-
-> El script reemplaza en `ALLOWED_HOSTS` la IP de red anterior por la actual. Si `git status` muestra cambios en `movil/src/config.js` o en `Red.bru`, es la IP: no hace falta subirlos.
-
----
+Python 3.12+, Django 5.2 LTS, Django REST Framework, django-cors-headers, python-dotenv y **PyMySQL**. PyMySQL es Python puro: se instala con `pip` en Windows y en Arch sin compilar nada. Si alguien tiene `mysqlclient` instalado, se usa ese automáticamente (ver `config/__init__.py`). El front usa HTML, CSS y JavaScript sin librerías. Las pruebas de la API se hacen con Bruno.
 
 ## Instalación paso a paso
 
-El orden es BD → backend → `migrate` → `loaddata` → front → app → colección. Cuando un comando cambia según el sistema, se da en **PowerShell** (Windows) y en **bash** (Linux).
+Orden: **BD → entorno de Python → `.env` → migrate → datos de demo → runserver → teléfono → Bruno**.
 
-### 0. Requisitos
+### 1. Base de datos (MySQL 8 en Windows o MariaDB en Arch)
 
-- **Python 3.12 o superior**, **git**, y **MySQL 8** (Windows) o **MariaDB 10.6+** (Linux).
-- **Node.js LTS**, para el front, la app y la CLI de Bruno:
-  - Windows: instalador desde nodejs.org.
-  - Linux: con nvm. Corre `curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash`, abre una terminal nueva y corre `nvm install --lts`.
-- **Bruno** (app de escritorio) y un **teléfono Android** para la APK. Para generarla, el script `movil/generar_apk.sh` instala solo lo que falta (JDK 17 y el SDK de Android, unos 3 GB la primera vez).
-
-### 1. Motor de base de datos
-
-**Windows (PowerShell):** instala MySQL 8 con el MySQL Installer y deja el servicio corriendo.
-
-**Arch Linux (bash):**
+En Arch, si MariaDB no está instalado:
 
 ```bash
 sudo pacman -S --needed mariadb
@@ -140,160 +70,114 @@ sudo mariadb-install-db --user=mysql --basedir=/usr --datadir=/var/lib/mysql
 sudo systemctl enable --now mariadb
 ```
 
-**Linux Mint / Ubuntu (bash):**
-
-```bash
-sudo apt install mariadb-server
-sudo systemctl enable --now mariadb
-```
-
-### 2. Crear la base y el usuario
-
-Entra a la consola como administrador:
-
-| PowerShell | bash |
-|---|---|
-| `mysql -u root -p` | `sudo mariadb` |
-
-Y ejecuta (cambia la clave):
+Después entra a la consola (`mysql -u root -p` en Windows, `sudo mariadb` en Arch) y crea la base y el usuario:
 
 ```sql
 CREATE DATABASE torneohub CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-CREATE USER 'torneohub'@'localhost' IDENTIFIED BY 'cambia_esta_clave';
+CREATE USER 'torneohub'@'localhost' IDENTIFIED BY 'cambia-esta-clave';
 GRANT ALL PRIVILEGES ON torneohub.* TO 'torneohub'@'localhost';
--- Permiso para que "manage.py test" cree y borre la base de pruebas
+-- Para que "python manage.py test" pueda crear la base de pruebas:
 GRANT ALL PRIVILEGES ON test_torneohub.* TO 'torneohub'@'localhost';
 FLUSH PRIVILEGES;
-EXIT;
 ```
 
-> Se usa `utf8mb4_unicode_ci` porque existe tanto en MySQL 8 como en MariaDB.
+### 2. Entorno de Python
 
-### 3. Backend: dependencias, entorno virtual y `.env`
+PowerShell (Windows):
 
-**Dependencias de sistema para `mysqlclient`:**
-- **Windows:** nada; `pip` descarga el wheel ya compilado.
-- **Arch:** `sudo pacman -S --needed base-devel pkgconf mariadb-libs`
-- **Linux Mint / Ubuntu:** `sudo apt install python3-dev python3-venv build-essential pkg-config libmariadb-dev`
-
-**Entorno virtual:**
-
-| Paso | PowerShell | bash |
-|---|---|---|
-| Entrar al backend | `cd backend` | `cd backend` |
-| Crear el venv | `python -m venv venv` | `python3 -m venv venv` |
-| Activarlo | `.\venv\Scripts\Activate.ps1` | `source venv/bin/activate` |
-| Instalar | `pip install -r requirements.txt` | `pip install -r requirements.txt` |
-| Copiar el `.env` | `Copy-Item .env.example .env` | `cp .env.example .env` |
-
-> Si PowerShell no deja activar el venv, corre una sola vez: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
-
-Genera una `SECRET_KEY` (el comando es igual en ambos):
-
-```
-python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
+```powershell
+py -3 -m venv venv
+.\venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+Copy-Item .env.example .env
 ```
 
-Y completa `backend/.env`:
+bash (Arch Linux):
 
-```
-SECRET_KEY=<la que generaste>
-DEBUG=True
-DB_NAME=torneohub
-DB_USER=torneohub
-DB_PASSWORD=cambia_esta_clave
-DB_HOST=127.0.0.1
-DB_PORT=3306
-ALLOWED_HOSTS=127.0.0.1,localhost
-CORS_ALLOWED_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
+```bash
+python -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
 ```
 
-### 4. Migrar
+Edita `.env`: pon una `SECRET_KEY` cualquiera y larga, y en `DB_PASSWORD` la clave del paso 1.
 
-Con el venv activo y dentro de `backend/` (de aquí en adelante, los comandos son iguales en PowerShell y bash):
+> ¿Sin servidor de BD a mano? Con `DB_ENGINE=sqlite` en el `.env` el proyecto funciona con un archivo `db.sqlite3`. Sirve solo para probar rápido; la entrega usa MySQL/MariaDB.
+
+### 3. Tablas y datos de demostración
+
+Los comandos son iguales en PowerShell y en bash:
 
 ```
-python manage.py check --database default
 python manage.py migrate
+python manage.py cargar_demo
+python manage.py createsuperuser        (opcional, para /admin/)
+python manage.py runserver 0.0.0.0:8000
 ```
 
-### 5. Cargar los datos de demostración
+`cargar_demo` carga `fixtures/datos.json`. Es idempotente, y con `--reset` borra antes todos los datos de TorneoHub. También sirve `python manage.py loaddata fixtures/datos.json`.
 
-```
-python manage.py loaddata fixtures/datos.json
-```
-
-Otra opción es generarlos desde el ORM con el comando propio; así las fechas quedan con el día de hoy:
-
-```
-python manage.py cargar_demo           # idempotente: deja la demo como al principio
-python manage.py cargar_demo --reset   # borra antes TODOS los datos de torneos
-```
-
-Para regenerar el fixture después de `cargar_demo`:
+Si cambian los datos y quieren guardarlos como nuevo fixture:
 
 ```
 python -X utf8 manage.py dumpdata torneos --indent 2 -o fixtures/datos.json
 ```
 
-> El `-X utf8` va **antes** de `manage.py`, y se usa `-o` en vez de `>`: en PowerShell, `>` guarda en UTF-16 y después `loaddata` falla.
+El `-X utf8` va **antes** de `manage.py`, y se usa `-o` en vez de `>`: en PowerShell, `>` guarda el archivo en UTF-16 y después `loaddata` falla.
 
-### 6. Probar y levantar la API
+> Si ya tenían la base creada con la versión anterior, basta con `python manage.py migrate` (crea la tabla de pantallas) y `python manage.py cargar_demo` (carga las pantallas de ejemplo).
+
+Con el servidor encendido:
+
+| Dirección | Qué es |
+|---|---|
+| http://127.0.0.1:8000/ | Panel del organizador |
+| http://127.0.0.1:8000/tablero/4/ | Tablero del hall (evento 4, el que está en curso) |
+| http://127.0.0.1:8000/tv/ | Se abre en cada TV: la primera vez pide un nombre y se registra |
+| http://127.0.0.1:8000/pantallas/ | Gestión de pantallas: qué muestra cada TV, su orden y si está encendida |
+| http://127.0.0.1:8000/app/ | App móvil |
+| http://127.0.0.1:8000/api/ | API navegable de DRF |
+| http://127.0.0.1:8000/admin/ | Admin de Django |
+
+> Deja `DEBUG=True` para la demo: con `DEBUG=False`, `runserver` no sirve los archivos CSS y JS.
+
+### 4. Usar la app desde el teléfono (misma Wi-Fi)
+
+1. Busca la IP del PC: `ipconfig` en PowerShell o `ip -4 addr` en bash. Por ejemplo, `192.168.1.100`.
+2. Agrégala en `.env`: `ALLOWED_HOSTS=127.0.0.1,localhost,192.168.1.100`.
+3. Levanta el servidor escuchando en toda la red: `python manage.py runserver 0.0.0.0:8000`.
+4. Firewall:
+   - **Windows:** permite "Python" cuando lo pregunte y deja la red como **Privada**.
+   - **Linux:** solo si tienes `ufw` o `firewalld` activo, abre el puerto 8000 (`sudo ufw allow 8000/tcp`, o `sudo firewall-cmd --add-port=8000/tcp`).
+5. En el teléfono, abre `http://192.168.1.100:8000/app/` y entra con un RUT de la tabla de abajo.
+6. Para "instalarla", usa el menú del navegador → **Agregar a la pantalla de inicio**.
+
+**Día de la presentación:** con la red del docente solo cambia la IP en `ALLOWED_HOSTS` y en el entorno `Red` de Bruno. La app no guarda ninguna IP: usa la misma dirección desde la que se abrió.
+
+> El teléfono no puede usar `127.0.0.1`, porque esa dirección es el propio teléfono. Hay que usar la IP del PC.
+
+### 4b. Pantallas de TV
+
+1. En cada TV (o en el navegador de un Chromecast o stick) abre `http://192.168.1.100:8000/tv/` y déjalo como página de inicio o favorito.
+2. La primera vez pide un nombre: escribe `Pantalla 01`. Queda en "Esperando asignación".
+3. En el PC, **Gestión → Pantallas**: aparece `Pantalla 01` con su estado (● Encendida / ○ Apagada). Toca **Asignar** y elige qué muestra: una mesa, un juego o el tablero general.
+4. En unos 5 segundos la TV cambia sola. Cuando termina una partida o cambia la mesa, se reasigna desde el PC.
+
+Si el navegador de la TV borra sus datos, basta escribir otra vez el mismo nombre: se reconecta a la misma pantalla, no crea otra.
+
+### 5. Pruebas automáticas
 
 ```
-python manage.py test torneos
-python manage.py runserver
+python manage.py test
 ```
 
-- `test` corre 77 pruebas automáticas (cálculo de marcas con distintas reglas, duelos decididos por marcas, configuración de disciplinas y torneos, RUT, roles y control de ingreso, reglas de partidas, 409, flujos completos, entrada con PIN y token, despacho automático, pareos por puntos, panel y trabajo del juez). Crea y borra la base `test_torneohub`.
-- Abre <http://127.0.0.1:8000/api/>: es la raíz navegable de la API, con los 9 recursos. El tablero está en `/api/tablero/?evento=4`.
-- **Entrada a la app:** los jugadores entran con su RUT; los jueces y porteros de la demo, con su RUT y el PIN **`1234`** (ver la tabla de RUT más abajo). El front web del organizador no pide login. El admin de Django (<http://127.0.0.1:8000/admin/>) es opcional: `python manage.py createsuperuser`.
+Cubren el cálculo de marcas y el RUT, las validaciones (400, 404 y 409), las acciones (eliminación completa, ranking por marca y duelo decidido por marcas) y los roles con el control de ingreso.
 
-### 7. Front web
+### 6. Colección de Bruno
 
-En otra terminal, con Django corriendo:
-
-```
-cd frontend
-npm install        # solo la primera vez
-npm run dev
-```
-
-Abre <http://localhost:5173>.
-
-### 8. App móvil
-
-1. Averigua la **IP del PC** en la Wi-Fi:
-
-   | PowerShell | bash |
-   |---|---|
-   | `ipconfig` (Dirección IPv4) | `ip -4 addr` (la de `wlan0` o `wlp…`) |
-
-2. Agrega esa IP a `ALLOWED_HOSTS` en `backend/.env` (por ejemplo `ALLOWED_HOSTS=127.0.0.1,localhost,192.168.1.50`) y levanta Django **escuchando en la red**:
-
-   ```
-   python manage.py runserver 0.0.0.0:8000
-   ```
-
-3. **Genera la APK** (una sola vez; no hay que repetirlo cuando cambia la IP):
-
-   ```
-   cd movil
-   bash generar_apk.sh
-   ```
-
-   Todo se compila **en el PC**: no pide cuentas ni usa la nube. La primera vez instala lo que Android exige para compilar cualquier APK (JDK 17 con `apt` y el SDK de Android en `~/Android/Sdk`) y tarda de 10 a 20 minutos; las siguientes, solo compila. Deja el archivo en **`movil/TorneoHub.apk`** y, si hay un teléfono conectado por USB con *Depuración USB*, lo instala directo. El script es para Linux (Mint, Ubuntu o Debian); en Windows se puede compilar abriendo la carpeta `movil/android` con Android Studio después de `npx expo prebuild -p android`.
-
-4. **Instálala:** pasa `TorneoHub.apk` al teléfono (cable, Drive, Telegram) y ábrelo (Android pide permitir "instalar apps desconocidas" la primera vez). Aparece como **TorneoHub** con su propio ícono.
-
-5. **Conéctala:** con el teléfono **en la misma Wi-Fi**, en la entrada de la app toca **Servidor: … · Cambiar**, escribe la IP del PC (`192.168.1.50`; el puerto 8000 y `/api` se agregan solos) y **Probar y guardar**. Queda guardada en el teléfono.
-
-> Para programar sin compilar: `npx expo start` (o `python iniciar.py --expo`) y escanear el QR con **Expo Go**. La IP por defecto de ese modo está en `movil/src/config.js` y la escribe `iniciar.py`.
-
-### 9. Colección de Bruno
-
-- **En la app de Bruno:** *Open Collection* → carpeta `coleccion/TorneoHub` → entorno **Local** (arriba a la derecha) → clic derecho en la colección → *Run*.
-- **Por consola:**
+- **En la app de escritorio:** abre la carpeta `coleccion/TorneoHub`, elige el entorno `Local` (o `Red` con la IP del PC) y córrela completa con el **Runner**.
+- **Por consola**, igual en PowerShell y en bash:
 
   ```
   npm install -g @usebruno/cli
@@ -301,166 +185,128 @@ Abre <http://localhost:5173>.
   bru run --env Local
   ```
 
----
+  Si tu versión de la CLI no recorre las carpetas, agrega `-r`.
 
-## Demo: cambiar la IP
+La colección es **repetible**: crea sus propios datos, los encadena con `bru.setVar(...)` y los borra al final. Nunca modifica registros del fixture. Puedes correrla dos veces seguidas y pasa entera.
 
-El día de la presentación, con el PC conectado a la red del docente:
+| Carpeta | Contenido |
+|---|---|
+| `00_Casos_Clave` | Los 16 casos con aserciones, 7 de ellos negativos |
+| `01_Eventos` … `09_Intentos` | CRUD completo de cada modelo: listar, detalle, crear, PUT, PATCH y eliminar |
+| `11_Pantallas` | Registro de una TV, reconexión por nombre, asignación a mesa, juego y tablero, y negativos |
+| `10_Negocio` | Tablas, portero, entrada por RUT, agenda, tablero, un duelo por marcas completo y un torneo por puntos de punta a punta |
 
-1. Mira la IP nueva (`ipconfig` o `ip -4 addr`).
-2. Corre `python iniciar.py --demo`: escribe la IP en `backend/.env` (`ALLOWED_HOSTS`) y en Bruno, deja la "Jornada Recreativa de Diciembre" con la fecha de ese día, y levanta Django y el front.
-3. En la APK: **Servidor → Cambiar** → la IP que mostró el script → **Probar y guardar**. No hay que volver a compilar.
-4. Para usar Bruno desde otro equipo, usa el entorno **Red** con la misma IP.
+## Datos de demostración (ids estables)
 
-El guion de los 5 minutos está en [`docs/defensa.md`](docs/defensa.md).
+**Eventos:** 1, 2 y 3 finalizados · **4 "Jornada Recreativa de Diciembre" (en curso)** · 5 planificado.
 
-**Si el teléfono no llega al PC:**
-- **Windows:** permite Python en el firewall y deja la red como **Privada**.
-- **Linux:** si el firewall está activo (`sudo ufw status`), abre los puertos con `sudo ufw allow 8000/tcp` (y `8081/tcp` solo si se desarrolla con Expo Go).
-- Si la red aísla a los equipos entre sí (pasa en redes de universidad o con invitados), usa el hotspot de un teléfono para el PC y el teléfono.
-
----
-
-## Ids del fixture
-
-Los ids son fijos: la colección de Bruno se apoya en ellos. Las personas son ficticias y sus RUT son de prueba (válidos, pero inventados).
-
-**Eventos**
-
-| id | Evento | Estado |
+| Torneo | Disciplina y formato | Estado |
 |---|---|---|
-| 1 | Copa Magic de Septiembre | finalizado |
-| 2 | Tarde de Juegos de Mesa de Octubre | finalizado (sin torneos: se hizo en papel) |
-| 3 | Jornada de Ajedrez de Noviembre | finalizado (sin torneos: se hizo en papel) |
-| **4** | **Jornada Recreativa de Diciembre** | **en curso** → tablero: `/tablero/4` |
-| 5 | Open de Speedcubing de Verano | planificado, **despacho automático apagado** (ahí crea sus torneos de prueba la colección de Bruno) |
+| 1 Ajedrez Rápido Diciembre | Ajedrez · por puntos | En curso, ronda 2. Una partida en juego (Mesa 1), una llamada (Mesa 2) y una pendiente |
+| 2 Tenis de Mesa Diciembre | Tenis de mesa · eliminación | Ronda 1 a medias: pase libre, una partida terminada y una en juego |
+| 3 Cubo 3x3 Duelos (Mo3) | Cubo 3x3 · eliminación por marcas | Un duelo decidido por marcas y otro en juego a medias |
+| 4 Cubo 3x3 Ranking (Ao5) | Cubo 3x3 · por marca | Ronda 1 con intentos cargados (dos competidores incompletos) |
+| 5 Magic Draft Diciembre | Magic · por puntos | Inscripciones abiertas: inscritos 17, 18 y 19 sin ingreso (inscripciones 31 a 33) |
+| 6 Ajedrez Aniversario | Ajedrez · eliminación | Finalizado (evento 3) |
+| 7 Juegos de Mesa Verano | Juegos de mesa · por puntos | Inscripciones abiertas (evento 5) |
 
-**Disciplinas:** 1 Ajedrez (por resultado, admite empate) · 2 Magic: The Gathering · 3 Tenis de mesa · 4 Juegos de mesa · 5 Cubo 3x3 y 6 Cubo 2x2 (por marcas: gana la menor, en `s`, 2 decimales, penalización de 2.00)
+**Disciplinas:**
+
+| Id | Nombre |
+|---|---|
+| 1 | Ajedrez |
+| 2 | Magic: The Gathering |
+| 3 | Tenis de mesa |
+| 4 | Juegos de mesa |
+| 5 | Cubo 3x3 (por marcas, en s, 2 decimales, +2.00 de penalización) |
+| 6 | Cubo 2x2 (por marcas, en s, 2 decimales, +2.00 de penalización) |
 
 **Espacios:**
-- 1, 2 y 3: Mesa Hall 1, 2 y 3 (ajedrez, Magic, juegos de mesa).
-- 4 y 5: Estación Cubo A y B (auditorio).
-- 6: Mesa de Ping-Pong (gimnasio).
 
-**Participantes (personas de la jornada):**
-- 1 al 19: **jugadores**. Del 17 al 19 (Renata Gallardo, Maximiliano Ortiz y Amanda Cifuentes) están inscritos en Magic (torneo 5) y **todavía no registran su ingreso**: sirven para mostrar al portero.
-- 20 al 22: **jueces** (Carolina Gallardo, Rodrigo Ramírez y Fernanda Ortega).
-- 23 y 24: **porteros** (Pablo Navarro y Javiera Cárdenas).
-
-**RUT de prueba para entrar a la app (uno por rol):**
-
-| Rol | Persona | RUT | PIN |
-|---|---|---|---|
-| Jugador | Camila Rojas (1) | `15.104.729-7` | — |
-| Jugador sin ingreso | Renata Gallardo (17) | `16.780.393-8` | — |
-| Juez | Carolina Gallardo (20) | `17.094.580-8` | `1234` |
-| Portero | Pablo Navarro (23) | `17.408.767-9` | `1234` |
-
-Todos los jueces (20 a 22) y porteros (23 y 24) de la demo tienen el PIN `1234`. En una jornada real, cada uno tiene el suyo: se asigna en el front, en Personas.
-
-**Torneos**
-
-| id | Torneo | Evento | Formato | Estado |
-|---|---|---|---|---|
-| 1 | Copa Magic de Septiembre | 1 | eliminación | finalizado (campeón: Agustín Reyes) |
-| 2 | Ajedrez Rápido 15+10 | 4 | por puntos, 3 rondas | en curso, ronda 2 |
-| 3 | Tenis de Mesa Individual | 4 | eliminación | en curso, ronda 1 a medias (5 inscritos: la semilla 1 tiene bye) |
-| 4 | Cubo 3x3 — Clasificatoria | 4 | por marca: 5 intentos sin el mejor ni el peor, clasifican 4 | en curso, ronda 1 con intentos cargados |
-| **5** | **Magic: The Gathering — Draft** | 4 | eliminación | **inscripciones abiertas** (cupo libre; lo usa la colección) |
-| 6 | Cubo 2x2 Open de Verano | 5 | por marca | borrador |
-| 7 | Cubo 3x3 — Duelos | 4 | eliminación con duelos por marcas: 3 intentos sin descartes | en curso, ronda 1 (4 inscritos) |
-
-**Partidas para la demo en vivo (evento 4)**
-
-| id | Torneo | Partida | Estado | Espacio |
-|---|---|---|---|---|
-| **8** | Ajedrez, ronda 2 | Camila Rojas vs Antonella Silva | **en juego** → cargar su resultado desde la app | Mesa Hall 1 |
-| 9 | Ajedrez, ronda 2 | Tomás Vargas vs Valentina Muñoz | llamada | Mesa Hall 2 |
-| 10 | Ajedrez, ronda 2 | Matías Fuentes vs Benjamín Soto | llamada | Mesa Hall 3 |
-| **11** | Ajedrez, ronda 2 | Isidora Pérez vs Joaquín Castro | **pendiente: espera mesa** (las 3 del hall están ocupadas) → cuando el juez cierre la partida 8, la API la llama sola a la Mesa Hall 1 | — |
-| 14 | Tenis de mesa, ronda 1 | Josefa Torres vs Diego Carrasco | llamada | Mesa de Ping-Pong |
-| **15** | Cubo — Duelos, ronda 1 | Agustín Reyes (12.36, completo) vs Isidora Pérez (2 de 3 intentos) | **en juego** → con el 3.er intento de Isidora la API decide el duelo | Estación Cubo A |
-| 16 | Cubo — Duelos, ronda 1 | Emilia Bravo vs Benjamín Soto | llamada | Estación Cubo B |
-
-**Cubo 3x3 — Clasificatoria (torneo 4), ronda 1:** Emilia Bravo 10.62 · Agustín Reyes 12.44 · Lucas Espinoza 15.83 · Joaquín Castro 18.39 · Matías Fuentes Nulo (tiene dos intentos nulos y solo se descarta un peor). Josefa Torres va en su 3.er intento (inscripción 23): sus intentos se cargan en vivo desde la app.
-
-Valentina Muñoz (participante 3, RUT `15.314.187-8`) juega ajedrez y tenis de mesa. Josefa Torres (participante 13) juega tenis de mesa y cubo. Las dos sirven para mostrar la agenda multi-torneo y la regla de que una persona no puede estar en dos partidas a la vez.
-
----
-
-## Qué hace cada cliente
-
-### Front web (`frontend/`)
-
-Centro de control del organizador y tablero público del hall. Habla **solo con la API** (HTTP + JSON): no tiene credenciales ni conexión a MySQL. El menú está ordenado por momento: **En vivo** (Jornada, Partidas), **Organizar** (Torneos, Personas) y **Configuración** (Eventos, Disciplinas, Mesas y espacios).
-
-| Ruta | Qué hay |
-|---|---|
-| `/jornada` | **Centro de control** (la pantalla de inicio). Una sola petición, `GET /eventos/{id}/panel/`, cada 5 s: cuántos jugadores llegaron, partidas en juego y llamadas, mesas libres; cada torneo con su avance y su **siguiente paso en un botón** (abrir inscripciones → iniciar → cerrar ronda → campeón); las mesas libres u ocupadas; y la cola de partidas con el **motivo** de las que esperan ("falta el ingreso de…", "no hay mesa libre para…"). Botones "Llamar siguientes" y el interruptor del despacho automático. "+ Torneo" crea uno en el evento sin salir de la pantalla. |
-| `/partidas` | Kanban por estado (pendiente, llamada, en juego, finalizada): asignar mesa, llamar, empezar y cargar el resultado, más "Llamar siguientes". |
-| `/torneos` y `/torneos/:id` | Lista y detalle. En el detalle: **inscribir a varios de una vez** (lista con casillas y buscador), check-in por torneo, el cuadro, la tabla de puntos o el ranking según el formato, "Armar pareos faltantes" (por puntos) y la carga de marcas. |
-| `/participantes` (Personas) | CRUD con búsqueda por nombre, alias o RUT y filtro por rol. Los jueces y porteros llevan un **PIN** (se escribe, nunca se muestra). **"Importar lista…"** crea a muchas personas pegando una lista (`Nombre; RUT; correo; rol; alias`), con el resultado de cada línea. |
-| `/eventos`, `/disciplinas`, `/espacios` | CRUD. El evento tiene el interruptor "Llamar partidas automáticamente" y el botón **Dirigir**, que abre su centro de control. |
-| `/tablero/:eventoId` | Pantalla del proyector (tema oscuro), cada 5 s: llamados, en juego, **próximas**, últimos resultados, rankings por marca y **campeones**. Para la demo: `/tablero/4`. |
-
-- **Errores:** un 400 aparece al lado de cada campo. Un 409 (borrado bloqueado) muestra el mensaje de la API.
-- **Si Django se apaga:** aparece un banner rojo y se vacían los datos en pantalla. Cuando la API vuelve, todo se recarga solo.
-- **Otra URL de la API:** copia `frontend/.env.example` como `frontend/.env` y completa `VITE_API_URL`. Por defecto usa `http://127.0.0.1:8000/api`.
-
-### App móvil (`movil/`)
-
-Es la herramienta de quien está **de pie al lado de la mesa**, no el front achicado. Consume la **misma API**: lo que se carga en la app aparece en el front y en el tablero.
-
-**Entrada:** la primera pantalla tiene un teclado grande para el RUT (con la tecla K). La app llama a `POST /participantes/acceso/`: un jugador entra directo; a un juez o portero la API le pide el **PIN** y la app muestra el teclado del PIN. Con el PIN correcto, la API entrega un **token** (firmado, vence en 12 horas) que la app manda en cada petición (`Authorization: Bearer …`). Con él la API sabe qué juez registra cada resultado (no se escribe el nombre) y un jugador no puede registrar nada (403). Cada rol tiene su carpeta en `src/app/`: `(jugador)/`, `(juez)/` y `(portero)/`. Arriba a la derecha está **Salir**; si el token vence, la app vuelve sola a la entrada.
-
-| Rol | Pantallas | Qué hace |
+| Id | Nombre | Nota |
 |---|---|---|
-| **Jugador** | `/agenda` | Su agenda de todos los torneos con el llamado a mesa resaltado (**el teléfono vibra** cuando lo llaman), sus rankings por marca y el campeón de los torneos que terminaron. Cada 10 s o deslizando hacia abajo. |
-| **Juez** | `/arbitraje` → `/partida/<id>` y `/estacion/<id>` | **Una sola cola** (`GET /eventos/{id}/trabajo_juez/`, cada 5 s): partidas en juego, llamadas (botón "Empezar") y estaciones de marcas. Tocar una partida abre su pantalla: **dos botones gigantes** "Gana A" / "Gana B" (y "Empate" si el torneo lo admite) con puntaje opcional; si es un duelo por marcas, se cargan los intentos de A y B con un **teclado propio** que va alternando de lado, y la API decide sola. En una estación (torneo por marca) el juez carga los intentos del competidor que tiene enfrente y, al completar, la app **pasa sola al siguiente**; abajo se ve el ranking en vivo. Tocar un intento ya cargado permite borrarlo para corregirlo. |
-| **Portero** | `/ingreso` | Contador (`34 / 52 ingresaron`) y la lista de jugadores inscritos ("Por ingresar" / "Ingresaron") con un buscador que filtra mientras se escribe (sin tildes ni mayúsculas; también por RUT). **Un toque** abre la tarjeta de la persona con sus torneos y el botón "Marcar ingreso" (esa es la confirmación); se hace el check-in de todos sus torneos y, si sus partidas pueden empezar, la API las llama. "**Deshacer**" quita un ingreso marcado por error. |
+| 1 a 4 | Mesas del hall | La Mesa 4 queda libre para Bruno |
+| 5 y 6 | Estaciones de cubo | La estación 6 queda libre para Bruno |
+| 7 | Mesa de ping-pong | |
 
-Los errores de la API se muestran en pantalla y, sin conexión, aparece una franja roja.
+**Pantallas:**
 
-- **Por qué la app no puede usar `127.0.0.1`:** en el teléfono, `127.0.0.1` es el propio teléfono, no el PC donde corre Django.
-- **Por qué la app no necesita CORS:** CORS es una regla de los navegadores; por eso el front en `localhost:5173` sí la necesita. La app nativa no es un navegador, así que Django no tiene que permitir su "origen".
-- **Es una APK propia:** `app.json` define el nombre, el ícono, el paquete `cl.inacap.torneohub` y el permiso de vibración. Android bloquea por defecto el tráfico `http://` en las apps compiladas, y la API de la red local no tiene HTTPS: por eso `expo-build-properties` activa `usesCleartextTraffic`.
-- **La IP no queda fija al compilar:** se cambia en la entrada (**Servidor**) y se guarda en el teléfono con AsyncStorage (`movil/src/servidor.js`). Es lo único que se guarda: la sesión no.
+| Id | Nombre | Muestra |
+|---|---|---|
+| 1 | Pantalla 00 | Tablero general del evento 4 (entrada) |
+| 2 | Pantalla 01 | Mesa 1 Hall |
+| 3 | Pantalla 02 | Mesa de ping-pong |
+| 4 | Pantalla 03 | Torneo 1 (ajedrez) |
+| 5 | Pantalla 04 | Torneo 4 (ranking de cubo) |
+| 6 | Pantalla 05 | Sin asignar |
 
-### Colección de Bruno (`coleccion/TorneoHub/`)
+Para usar una de estas en una TV, abre `/tv/` y escribe el mismo nombre: se conecta a esa pantalla.
 
-Prueba **todos** los endpoints: 193 peticiones, todas con aserciones.
+**RUT de prueba para entrar a la app** (son ficticios):
 
-| Carpeta | Qué prueba |
+| Rol | Persona | RUT |
+|---|---|---|
+| Jugador | 1 · Camila Rojas Soto (jugando en Mesa 1) | `21.104.729-1` |
+| Jugador | 4 · Benjamín Silva Torres (llamado a Mesa 2) | `21.418.916-K` |
+| Jugador | 11 · Martina Cárcamo Oyarzún (ranking de cubo) | `22.152.019-K` |
+| Jugador | 17 · José Ignacio Pérez Low (todavía sin ingreso) | `22.780.393-2` |
+| Juez | 20 · Patricia Henríquez Soto | `23.094.580-2` |
+| Portero | 23 · Hernán Gómez Cárdenas | `23.408.767-3` |
+
+Participantes: del 1 al 19 son jugadores, del 20 al 22 jueces y 23 y 24 porteros.
+
+## API (prefijo `/api/`)
+
+CRUD completo en `eventos/`, `disciplinas/`, `torneos/`, `participantes/`, `inscripciones/`, `espacios/`, `partidas/`, `resultados/`, `intentos/` y `pantallas/`.
+
+**Filtros:**
+
+| Ruta | Filtros |
 |---|---|
-| `00_Casos_Clave` | Los casos de la rúbrica, en orden: 200, 201, RUT inválido (400), 404, inscripción y su duplicado (400), mismo jugador en A y B (400), PATCH, borrado protegido (409), ranking por marca, inscribir a un juez (400), la lista del portero, registrar el ingreso y el ingreso repetido (400), y la limpieza |
-| `01_Eventos` … `09_Intentos` | CRUD completo de cada recurso (listar, detalle, crear, PUT, PATCH y eliminar), más algún caso negativo |
-| `10_Negocio` | Tablero, `por_rut`, `agenda`, `tabla`, un torneo por puntos completo (`check_in` → `iniciar`, que arma el pareo solo → resultado → `finalizar`) y un duelo por marcas completo (intentos → la API decide → campeón) |
-| `11_Jornada` | El flujo rediseñado: entrada con RUT y con RUT + PIN (y los dos errores), token falso (401), `panel`, `trabajo_juez` con token, `despachar`, `inscribir` a varios, `registrar_ingreso` y `anular_ingreso`, `generar_pareos` (400 en un torneo por marca) y la limpieza |
+| `eventos/` | `?estado=` |
+| `disciplinas/` | `?tipo=` `?activa=` |
+| `torneos/` | `?evento=&estado=&disciplina=` |
+| `participantes/` | `?search=&rol=&activo=` |
+| `inscripciones/` | `?torneo=&participante=&estado=` |
+| `espacios/` | `?activo=&disciplina=` |
+| `partidas/` | `?torneo=&evento=&ronda=&estado=&espacio=` |
+| `resultados/` | `?torneo=` |
+| `intentos/` | `?torneo=&ronda=&inscripcion=&partida=` |
+| `pantallas/` | `?activa=` |
 
-**Es repetible:** cada carpeta crea sus propios datos (participantes con RUT generado en un script *pre-request*, torneos, espacios), los encadena con `bru.setVar(...)` y los borra al final. Nunca borra registros del fixture, así que se puede correr dos veces seguidas.
+**Acciones:**
 
-- **Antes de correrla:** el backend levantado y los datos de la demo cargados. Si en la demo se inician o cierran los torneos 2, 3 o 5 del fixture, vuelve a correr `python manage.py cargar_demo`.
-- **Entornos:** `Local` usa `http://127.0.0.1:8000/api`. En `Red`, cambia `192.168.X.X` por la IP del PC. El `/api` va dentro de `baseUrl`, así que las peticiones son `{{baseUrl}}/torneos/`.
-
----
-
-## Problemas comunes
-
-| Síntoma | Solución |
+| Método y ruta | Qué hace |
 |---|---|
-| `Access denied … to database 'test_torneohub'` al correr los tests | Falta el `GRANT … ON test_torneohub.*` del paso 2. |
-| `Falta la variable … en backend/.env` | Completa el `.env` del paso 3. |
-| PowerShell no deja activar el venv | `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, una sola vez. |
-| `loaddata` falla por la codificación | El fixture se generó con `>` en PowerShell. Regenéralo con `-X utf8` y `-o`, como en el paso 5. |
-| Bruno: `ECONNREFUSED 127.0.0.1:8000` | Django no está corriendo: levántalo en otra terminal. |
-| `npm: orden no encontrada` | Falta Node.js: ver el paso 0. |
-| "Probar y guardar" dice que no responde, o la app dice "Sin conexión con el sistema" | La IP escrita en **Servidor** no es la del PC, Django no está en `0.0.0.0:8000`, la IP no está en `ALLOWED_HOSTS`, o el firewall bloquea el puerto 8000. |
-| `generar_apk.sh` falla en la descarga | Revisa la conexión a internet: solo la primera vez baja el SDK y las dependencias de Gradle. Vuelve a correrlo: retoma lo que falta. |
-| Android no deja instalar el `.apk` | Permite "instalar apps desconocidas" para la app desde la que lo abres (Chrome, Archivos o Drive). Si ya había una versión firmada con otra llave, desinstálala primero. |
-| El teléfono abre `exp://…` en el navegador (modo desarrollo) | Ábrelo desde Expo Go (*Scan QR code*), no desde el navegador. |
+| `POST torneos/{id}/iniciar/` | Pasa el torneo a en curso. En eliminación arma el cuadro: la semilla 1 contra la última, y el pase libre es para la semilla 1 |
+| `POST torneos/{id}/siguiente_ronda/` | Cierra la ronda y arma la siguiente, o termina el torneo |
+| `POST torneos/{id}/finalizar/` | Cierra un torneo por puntos |
+| `GET torneos/{id}/tabla/` | Tabla de puntos, cuadro de eliminación o ranking (`?ronda=`), con `marca` y `campeon` |
+| `POST inscripciones/{id}/check_in/` | Check-in en un torneo, respetando el cupo |
+| `GET eventos/{id}/asistencia/` | Lista del portero |
+| `POST eventos/{id}/registrar_ingreso/` | `{"participante": id}`: check-in en todos sus torneos del evento |
+| `GET participantes/por_rut/?rut=` | Entrada de la app; trae el `rol` |
+| `GET participantes/{id}/agenda/` | Partidas e inscripciones de una persona en todos los torneos |
+| `POST pantallas/registrar/` | `{"nombre": "Pantalla 01"}`: la TV se registra (201) o se reconecta si el nombre ya existe (200) |
+| `POST pantallas/ordenar/` | `{"orden": [3, 1, 2]}`: guarda el orden de las pantallas |
+| `GET pantallas/{id}/vista/` | Lo que muestra una TV según lo asignado: mesa, juego, tablero general o "sin asignar". Marca la TV como encendida |
+| `GET tablero/?evento=` | Todo lo del hall en una sola respuesta (es una APIView conectada con `path()`) |
 
----
+**Errores:** un dato inválido responde 400 con el formato de DRF (`{"campo": ["mensaje"]}`). Un registro que no existe responde 404. Un borrado bloqueado por una relación responde 409 (`{"detail": "..."}`). Nunca responde 500.
 
-## Fuera de alcance
+## Estructura
 
-Por decisión del enunciado: equipos y deportes de equipo, pagos, WebSockets (se usa *polling*), notificaciones push y despliegue en la nube. Ya implementados de los opcionales: entrada de jueces y porteros con RUT + PIN y token, y pareo suizo automático. Pendiente: que **todas** las escrituras del front también pidan login (hoy el front es el PC de la organización y no usa token).
+```
+torneohub/
+├── config/            settings (lee .env), urls, driver PyMySQL
+├── torneos/           LA API: models, serializers, views, urls, servicios, marcas, rut,
+│                      excepciones, admin, tests/, management/commands/cargar_demo.py
+├── web/               panel del organizador, tablero y pantallas de TV (plantillas + static)
+├── movil/             app móvil web instalable (plantilla, manifest, static)
+├── fixtures/          datos.json
+├── coleccion/         TorneoHub/ (Bruno)
+├── docs/              arquitectura.md, modelo-datos.md, defensa.md
+├── requirements.txt
+├── .env.example
+└── manage.py
+```

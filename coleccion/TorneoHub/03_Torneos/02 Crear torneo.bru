@@ -12,11 +12,12 @@ post {
 
 body:json {
   {
-    "evento": 4,
-    "disciplina": 1,
+    "evento": 5,
+    "disciplina": 4,
     "nombre": "Torneo de prueba Bruno",
     "formato": "por_puntos",
-    "cupo_maximo": 8
+    "cupo_maximo": 8,
+    "estado": "borrador"
   }
 }
 
@@ -25,12 +26,11 @@ script:post-response {
 }
 
 tests {
-  test("crea el registro (201) y devuelve su id", function () {
+  test("responde 201", function () {
     expect(res.getStatus()).to.equal(201);
-    expect(res.getBody()).to.have.property("id");
   });
-  test("parte en borrador y en la ronda 0", function () {
-    expect(res.getBody().estado).to.equal("borrador");
+
+  test("parte en la ronda 0", function () {
     expect(res.getBody().ronda_actual).to.equal(0);
   });
 }

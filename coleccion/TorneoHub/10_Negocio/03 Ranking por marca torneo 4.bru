@@ -1,0 +1,22 @@
+meta {
+  name: Ranking por marca torneo 4
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/torneos/4/tabla/?ronda=1
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("ordenado por posición", function () {
+    const f = res.getBody().filas;
+    expect(f[0].posicion).to.equal(1);
+  });
+}

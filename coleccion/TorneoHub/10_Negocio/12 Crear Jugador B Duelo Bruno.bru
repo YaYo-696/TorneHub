@@ -1,0 +1,50 @@
+meta {
+  name: Crear Jugador B Duelo Bruno
+  type: http
+  seq: 12
+}
+
+post {
+  url: {{baseUrl}}/participantes/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "nombre_completo": "Jugador B Duelo Bruno",
+    "rut": "{{dueBRut}}",
+    "correo": "{{dueBCorreo}}",
+    "rol": "jugador",
+    "carrera": "Ingeniería en Informática"
+  }
+}
+
+script:pre-request {
+  // RUT de prueba con dígito verificador válido (rango 30-39 millones, fuera del fixture).
+  function rutDePrueba() {
+    const cuerpo = String(30000000 + Math.floor(Math.random() * 9000000));
+    let suma = 0;
+    let multiplicador = 2;
+    for (let i = cuerpo.length - 1; i >= 0; i--) {
+      suma += Number(cuerpo[i]) * multiplicador;
+      multiplicador = multiplicador === 7 ? 2 : multiplicador + 1;
+    }
+    const resto = 11 - (suma % 11);
+    const dv = resto === 11 ? "0" : resto === 10 ? "K" : String(resto);
+    return { rut: cuerpo + "-" + dv, cuerpo };
+  }
+  const nuevo = rutDePrueba();
+  bru.setVar("dueBRut", nuevo.rut);
+  bru.setVar("dueBCorreo", "prueba" + nuevo.cuerpo + "@demo.cl");
+}
+
+script:post-response {
+  bru.setVar("dueB", res.getBody().id);
+}
+
+tests {
+  test("responde 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+}

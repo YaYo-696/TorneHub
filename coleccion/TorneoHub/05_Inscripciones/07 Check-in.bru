@@ -1,0 +1,21 @@
+meta {
+  name: Check-in
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/inscripciones/{{inscripcionCrud}}/check_in/
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("marcó el check-in", function () {
+    expect(res.getBody().check_in).to.equal(true);
+  });
+}

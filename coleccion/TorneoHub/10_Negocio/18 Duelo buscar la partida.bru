@@ -1,0 +1,25 @@
+meta {
+  name: Duelo buscar la partida
+  type: http
+  seq: 18
+}
+
+get {
+  url: {{baseUrl}}/partidas/?torneo={{dueTorneo}}
+  body: none
+  auth: none
+}
+
+script:post-response {
+  bru.setVar("duePartida", res.getBody()[0].id);
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("hay una partida", function () {
+    expect(res.getBody()).to.have.lengthOf(1);
+  });
+}

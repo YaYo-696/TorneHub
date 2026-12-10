@@ -1,0 +1,21 @@
+meta {
+  name: Buscar por RUT
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{baseUrl}}/participantes/por_rut/?rut={{participanteCrudRut}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("trae el rol", function () {
+    expect(res.getBody().rol).to.equal("juez");
+  });
+}

@@ -1,0 +1,27 @@
+meta {
+  name: PATCH evento
+  type: http
+  seq: 5
+}
+
+patch {
+  url: {{baseUrl}}/eventos/{{eventoId}}/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "descripcion": "Editado con PATCH"
+  }
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("cambió la descripción", function () {
+    expect(res.getBody().descripcion).to.equal("Editado con PATCH");
+  });
+}

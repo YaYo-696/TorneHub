@@ -1,0 +1,29 @@
+meta {
+  name: 03 RUT invalido (negativo)
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/participantes/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "nombre_completo": "RUT Malo",
+    "rut": "11.111.111-2",
+    "correo": "rut.malo@demo.cl"
+  }
+}
+
+tests {
+  test("responde 400", function () {
+    expect(res.getStatus()).to.equal(400);
+  });
+
+  test("el error viene en el campo rut", function () {
+    expect(res.getBody()).to.have.property("rut");
+  });
+}

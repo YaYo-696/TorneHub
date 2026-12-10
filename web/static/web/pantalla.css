@@ -1,0 +1,43 @@
+/* Pantallas de TV: registro, mesa, juego y espera (se suma a tablero.css). */
+
+/* Pantalla de mesa */
+.vista-mesa { display: grid; grid-template-columns: 3fr 2fr; gap: 1.4em; padding: 1.2em 1.6em; }
+.ahora { background: #16202b; border-radius: 18px; padding: 1.6em 1.8em; border-left: 10px solid #43a047; }
+.ahora.llamada { border-left-color: #ffb300; background: #2a2210; animation: pulso 2s infinite; }
+.ahora.libre { border-left-color: #3d5a80; text-align: center; padding: 3em 1em; }
+.estado-grande { font-size: 1.3em; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #69f0ae; }
+.ahora.llamada .estado-grande { color: #ffd54f; }
+.jugador { font-size: 3.2em; font-weight: 800; line-height: 1.1; margin: .25em 0; }
+.versus { color: #5f7387; font-size: 1.4em; font-weight: 700; }
+.marcas-grandes { display: grid; grid-template-columns: 1fr 1fr; gap: 1em; margin-top: 1em; font-size: 1.2em; }
+.marcas-grandes .total { font-size: 1.8em; font-weight: 800; color: #ffd54f; font-variant-numeric: tabular-nums; }
+.libre .jugador { color: #9fb3c8; }
+
+/* Pantalla de juego */
+.vista-juego { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4em; padding: 1.2em 1.6em; }
+.vista-juego.solo-tabla { grid-template-columns: 1fr; }
+.tabla-grande { width: 100%; border-collapse: collapse; background: #16202b; border-radius: 12px; overflow: hidden; font-size: 1.15em; }
+.tabla-grande th { text-align: left; color: #9fb3c8; font-size: .75em; text-transform: uppercase; letter-spacing: .05em; padding: .6em .7em; background: #111a24; }
+.tabla-grande td { padding: .55em .7em; border-top: 1px solid #22303e; }
+.tabla-grande td.num, .tabla-grande th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.tabla-grande tr.clasifica td:first-child { color: #69f0ae; }
+.tabla-grande td.fuerte { font-weight: 800; color: #ffd54f; }
+.ronda-cuadro { margin-bottom: .8em; }
+.ronda-cuadro h3 { color: #9fb3c8; margin: .2em 0 .4em; font-size: 1em; }
+.campeon-grande { margin: 0 1.6em; background: linear-gradient(90deg, #4a3b06, #16202b); border-radius: 14px; padding: .8em 1.2em; font-size: 1.6em; font-weight: 800; color: #ffd54f; }
+.sin-asignar { text-align: center; padding: 4em 1em; color: #9fb3c8; font-size: 1.4em; }
+
+/* Registro de una TV nueva (se ve como la entrada de la app móvil) */
+.registro { max-width: 520px; margin: 0 auto; min-height: 90vh; display: flex; flex-direction: column; justify-content: center; padding: 1.5em; }
+.registro img { width: 96px; height: 96px; border-radius: 22px; margin-bottom: .8em; }
+.registro h1 { font-size: 2em; margin: 0 0 .3em; }
+.registro input { width: 100%; font: inherit; font-size: 1.5em; padding: .7em .9em; border-radius: 14px; border: 2px solid #2a394a; background: #0b121a; color: #f2f5f8; text-align: center; margin-top: .8em; }
+.registro input:focus { outline: none; border-color: #2f80ed; }
+.registro button { width: 100%; font: inherit; font-weight: 800; font-size: 1.3em; padding: .9em; margin-top: .8em; border: 0; border-radius: 14px; background: #2f80ed; color: #fff; cursor: pointer; }
+.registro .error { color: #ff8a8e; margin-top: .7em; font-weight: 600; min-height: 1.4em; }
+
+/* TV registrada pero sin asignar */
+.espera { min-height: 70vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: .4em; }
+.espera-nombre { font-size: 6em; font-weight: 800; line-height: 1; color: #ffd54f; }
+.espera-texto { font-size: 2em; font-weight: 700; color: #9fb3c8; }
+footer .cambiar { font: inherit; background: none; border: 0; color: #5f7387; text-decoration: underline; cursor: pointer; padding: 0; }

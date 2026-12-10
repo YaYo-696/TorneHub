@@ -1,0 +1,30 @@
+meta {
+  name: Inscribir jugador B
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/inscripciones/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "torneo": {{resTorneo}},
+    "participante": {{resB}},
+    "estado": "confirmada",
+    "semilla": 2
+  }
+}
+
+script:post-response {
+  bru.setVar("resInscB", res.getBody().id);
+}
+
+tests {
+  test("responde 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+}

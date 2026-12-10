@@ -1,0 +1,17 @@
+meta {
+  name: Check-in repetido (negativo)
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/inscripciones/{{inscripcionCrud}}/check_in/
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 400", function () {
+    expect(res.getStatus()).to.equal(400);
+  });
+}

@@ -1,0 +1,27 @@
+meta {
+  name: Puntos resultado empate
+  type: http
+  seq: 42
+}
+
+post {
+  url: {{baseUrl}}/resultados/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "partida": {{ptsPartida}},
+    "ganador": null,
+    "puntaje_a": null,
+    "puntaje_b": null,
+    "registrado_por": "Juez Bruno"
+  }
+}
+
+tests {
+  test("responde 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+}

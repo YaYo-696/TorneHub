@@ -1,0 +1,29 @@
+meta {
+  name: PATCH resultado a empate
+  type: http
+  seq: 14
+}
+
+patch {
+  url: {{baseUrl}}/resultados/{{resultadoId}}/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "ganador": null,
+    "puntaje_a": null,
+    "puntaje_b": null
+  }
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("es empate", function () {
+    expect(res.getBody().es_empate).to.equal(true);
+  });
+}

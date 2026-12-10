@@ -1,0 +1,24 @@
+meta {
+  name: Duelo en juego en la estacion 2
+  type: http
+  seq: 19
+}
+
+patch {
+  url: {{baseUrl}}/partidas/{{duePartida}}/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "estado": "en_juego",
+    "espacio": 6
+  }
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

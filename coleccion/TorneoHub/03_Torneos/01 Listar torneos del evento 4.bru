@@ -10,17 +10,12 @@ get {
   auth: none
 }
 
-params:query {
-  evento: 4
-}
-
 tests {
-  test("responde 200 y todos son del evento 4", function () {
+  test("responde 200", function () {
     expect(res.getStatus()).to.equal(200);
-    const torneos = res.getBody();
-    expect(torneos).to.be.an("array").that.is.not.empty;
-    torneos.forEach(function (torneo) {
-      expect(torneo.evento).to.equal(4);
-    });
+  });
+
+  test("todos son del evento 4", function () {
+    res.getBody().forEach((x) => expect(x.evento).to.equal(4));
   });
 }

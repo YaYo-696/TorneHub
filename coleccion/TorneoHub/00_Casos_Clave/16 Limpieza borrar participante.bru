@@ -1,0 +1,17 @@
+meta {
+  name: 16 Limpieza borrar participante
+  type: http
+  seq: 16
+}
+
+delete {
+  url: {{baseUrl}}/participantes/{{participanteId}}/
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 204", function () {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

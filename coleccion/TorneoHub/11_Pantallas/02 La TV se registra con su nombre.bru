@@ -1,0 +1,35 @@
+meta {
+  name: La TV se registra con su nombre
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/pantallas/registrar/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "nombre": "TV Bruno {{sufijo}}"
+  }
+}
+
+script:pre-request {
+  bru.setVar("sufijo", String(Date.now()).slice(-6));
+}
+
+script:post-response {
+  bru.setVar("pantallaId", res.getBody().id);
+}
+
+tests {
+  test("responde 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+
+  test("queda sin asignar", function () {
+    expect(res.getBody().tipo).to.equal("sin_asignar");
+  });
+}

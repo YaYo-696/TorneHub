@@ -1,0 +1,36 @@
+/* Tablero del hall: tema oscuro, letra grande y alto contraste para el proyector. */
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0; background: #0b0f14; color: #f2f5f8;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif;
+  font-size: clamp(16px, 1.25vw, 26px);
+}
+.banner-api { background: #d32f2f; color: #fff; text-align: center; font-weight: 700; padding: .6em; font-size: 1.3em; }
+header { display: flex; justify-content: space-between; align-items: flex-end; padding: 1.2em 1.6em .6em; border-bottom: 2px solid #1f2a36; }
+.marca { color: #ffd54f; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; font-size: .85em; }
+h1 { margin: .1em 0 0; font-size: 2.1em; }
+.reloj { font-size: 2.6em; font-weight: 700; font-variant-numeric: tabular-nums; color: #9fb3c8; }
+/* La rejilla del tablero (página /tablero/ y pantallas de TV con el tablero general). */
+.tablero-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.2em; padding: 1.2em 1.6em; }
+section.ancho { grid-column: 1 / -1; }
+h2 { font-size: 1.2em; color: #9fb3c8; margin: 0 0 .6em; text-transform: uppercase; letter-spacing: .05em; }
+.lista { display: flex; flex-direction: column; gap: .6em; }
+.item { background: #16202b; border-radius: 10px; padding: .7em .9em; border-left: 6px solid #3d5a80; }
+.llamados .item { border-left-color: #ffb300; background: #2a2210; animation: pulso 2s infinite; }
+.item.en-juego { border-left-color: #43a047; }
+.item .mesa { font-size: 1.35em; font-weight: 800; color: #ffd54f; }
+.item .jugadores { font-size: 1.15em; font-weight: 600; margin: .15em 0; }
+.item .detalle { color: #9fb3c8; font-size: .85em; }
+.ganador { color: #69f0ae; }
+.vacio { color: #5f7387; font-style: italic; }
+.rankings { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 1em; }
+.ranking { background: #16202b; border-radius: 10px; padding: .8em 1em; }
+.ranking h3 { margin: 0 0 .2em; font-size: 1.1em; }
+.ranking table { width: 100%; border-collapse: collapse; margin-top: .4em; }
+.ranking td { padding: .3em .2em; border-bottom: 1px solid #22303e; }
+.ranking td.num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+.ranking tr:first-child td { color: #ffd54f; }
+.campeones { display: flex; gap: 1em; flex-wrap: wrap; }
+footer { padding: .5em 1.6em 1em; color: #5f7387; font-size: .8em; }
+@keyframes pulso { 50% { background: #3a2e12; } }

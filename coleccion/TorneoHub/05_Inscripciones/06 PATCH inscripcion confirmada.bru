@@ -1,0 +1,27 @@
+meta {
+  name: PATCH inscripcion confirmada
+  type: http
+  seq: 6
+}
+
+patch {
+  url: {{baseUrl}}/inscripciones/{{inscripcionCrud}}/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "estado": "confirmada"
+  }
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("quedó confirmada", function () {
+    expect(res.getBody().estado).to.equal("confirmada");
+  });
+}

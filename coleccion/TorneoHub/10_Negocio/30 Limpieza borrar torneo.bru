@@ -1,0 +1,17 @@
+meta {
+  name: Limpieza borrar torneo
+  type: http
+  seq: 30
+}
+
+delete {
+  url: {{baseUrl}}/torneos/{{dueTorneo}}/
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 204", function () {
+    expect(res.getStatus()).to.equal(204);
+  });
+}
