@@ -28,7 +28,6 @@ Hay dos formas de decidir, y ninguna disciplina viene escrita en el código:
 
 Los formatos de eliminación y por puntos sirven para cualquier disciplina. Si la disciplina es por marcas, la API decide cada duelo comparando las marcas. El formato por marca es un ranking por rondas.
 
-
 ## Arquitectura: todo en Django
 
 ```
@@ -55,6 +54,46 @@ Un solo proyecto de Django con tres apps:
 ## Tecnologías
 
 Python 3.12+, Django 5.2 LTS, Django REST Framework, django-cors-headers, python-dotenv y **PyMySQL**. PyMySQL es Python puro: se instala con `pip` en Windows y en Arch sin compilar nada. Si alguien tiene `mysqlclient` instalado, se usa ese automáticamente (ver `config/__init__.py`). El front usa HTML, CSS y JavaScript sin librerías. Las pruebas de la API se hacen con Bruno.
+
+## Instalación automática (recomendada)
+
+En la carpeta `instaladores/` hay un instalador que hace **todo** solo y te pregunta lo necesario:
+
+| Sistema | Archivo | Cómo se usa |
+|---|---|---|
+| Windows | `instaladores/instalar.bat` | Doble clic |
+| Linux (Arch, Debian/Ubuntu, Fedora) | `instaladores/instalar.sh` | `bash instaladores/instalar.sh` |
+
+Qué hace, en orden:
+
+1. **Proyecto:** si el instalador está dentro del repo, usa ese. Si está suelto (por ejemplo, en un pendrive), clona o descarga el repo de GitHub a la carpeta que le digas.
+2. **Python:** busca Python 3.10 o superior. Si no hay, lo instala solo para tu usuario (sin administrador).
+3. **Entorno:** crea el entorno virtual `entorno` e instala `requirements.txt`.
+4. **Base de datos:** te pregunta si usar MySQL/MariaDB o SQLite.
+   - **Windows:** usa el MySQL que haya (XAMPP o MySQL instalado). Si no hay ninguno, descarga una **MariaDB portable** que corre desde `.mariadb/` sin instalar nada.
+   - **Linux:** usa o instala MariaDB con el gestor de paquetes.
+   - Crea la base y el usuario con la clave que escribas.
+   - Si algo falla, ofrece seguir con **SQLite**.
+5. **IP:** la detecta y te pregunta si es la correcta.
+6. **`.env`:** lo escribe solo (clave secreta, base de datos e IP). Si ya había uno, lo respalda como `.env.respaldo`.
+7. **Django:** corre `migrate` y `cargar_demo`, y crea el superusuario.
+8. **Servidor:** abre el puerto 8000 en el firewall (si hay permisos), muestra las direcciones para el panel, las TV y la app, y enciende el servidor.
+
+Si lo vuelves a correr en un PC donde ya está instalado, ofrece **solo encender**: base de datos + servidor, actualizando la IP.
+
+> **Sin internet en el laboratorio:** deja junto al instalador (en el pendrive) el zip del repo (`TorneHub-main.zip`), el instalador de Python (`python-3.12.x-amd64.exe`) y el zip de MariaDB (`mariadb-11.4.x-winx64.zip`). El instalador los usa en vez de descargarlos.
+
+### MySQL o SQLite, sin tocar el código
+
+El proyecto funciona con las dos bases. Lo decide la línea `DB_ENGINE` del `.env`: `mysql` o `sqlite`. También se puede elegir solo para un comando, sin editar el `.env`:
+
+```powershell
+$env:DB_ENGINE="sqlite"; python manage.py migrate     # PowerShell
+```
+
+```bash
+DB_ENGINE=sqlite python manage.py migrate              # bash
+```
 
 ## Instalación paso a paso
 
@@ -306,6 +345,7 @@ torneohub/
 ├── fixtures/          datos.json
 ├── coleccion/         TorneoHub/ (Bruno)
 ├── docs/              arquitectura.md, modelo-datos.md, defensa.md
+├── instaladores/      instalar.bat (Windows) e instalar.sh (Linux): instalan y encienden todo
 ├── requirements.txt
 ├── .env.example
 └── manage.py

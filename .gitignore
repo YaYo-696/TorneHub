@@ -4,7 +4,9 @@ entorno/
 __pycache__/
 *.pyc
 .env
+.env.respaldo
 db.sqlite3
+.mariadb/
 staticfiles/
 node_modules/
 .ruff_cache/

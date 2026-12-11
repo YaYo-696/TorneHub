@@ -29,3 +29,4 @@ python manage.py runserver 0.0.0.0:8000
 - `web/static/web/recursos.js`: columnas y campos de cada CRUD del panel.
 - `movil/static/movil/app.js`: pantallas por rol (jugador, juez y portero).
 - `docs/defensa.md`: respuestas para la defensa, con archivo y línea.
+- `instaladores/instalar.bat` y `instalar.sh`: instalación completa e interactiva (proyecto, Python, MySQL/MariaDB portable o SQLite, .env, IP, demo, superusuario y servidor). El .bat lleva PowerShell embebido y va con CRLF.
